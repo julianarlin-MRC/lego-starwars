@@ -1,199 +1,287 @@
-<!-- ... existing code ... -->
-    .sw-title {
-      text-shadow: 0 4px 0 #b45309, 0 8px 24px rgba(250, 204, 21, 0.45);
-    }
-    /* Fortnite-style lobby button & glow */
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEGO STAR WARS: GALACTIC BATTLE (50 vs 50)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #020617; font-family: 'Inter', sans-serif; color: #f8fafc; }
+    .font-sw { font-family: 'Orbitron', sans-serif; }
+    .sw-title { text-shadow: 0 4px 0 #b45309, 0 8px 24px rgba(250, 204, 21, 0.45); }
     .fortnite-play-btn {
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
       box-shadow: 0 6px 0 #92400e, 0 12px 30px rgba(250, 204, 21, 0.5);
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
     }
-    .fortnite-play-btn:hover {
-      filter: brightness(1.08);
-    }
-    .fortnite-play-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #92400e, 0 4px 12px rgba(250, 204, 21, 0.4);
-    }
-    /* Subtle scrollbar for menu on tiny screens */
-<!-- ... existing code ... -->
-  <!-- Main Menu Overlay -->
-  <div id="menuOverlay" class="fixed inset-0 z-40 flex flex-col justify-between p-3 sm:p-5 pointer-events-none">
-    <!-- Top Fortnite-style Navigation Bar -->
-    <div class="w-full flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
-      <!-- Account Badge & Level/XP -->
-      <div class="flex items-center gap-2 bg-slate-950/80 border border-yellow-400/60 rounded-2xl px-3 py-2 backdrop-blur-md shadow-xl">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-yellow-300 to-amber-600 flex items-center justify-center text-slate-950 font-black text-lg shadow">
-          👑
-        </div>
+    .fortnite-play-btn:hover { filter: brightness(1.08); }
+    .fortnite-play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #92400e, 0 4px 12px rgba(250, 204, 21, 0.4); }
+    .btn-lego { transition: transform 0.08s ease, filter 0.15s ease; }
+    .btn-lego:hover { filter: brightness(1.1); }
+    .btn-lego:active { transform: scale(0.96); }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- LOBBY PRINCIPAL ESTILO FORTNITE -->
+  <div id="menuOverlay" class="fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 pointer-events-none">
+    <!-- Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pointer-events-auto">
+      <div class="flex items-center gap-3 bg-slate-900/85 border border-slate-700 backdrop-blur rounded-2xl px-4 py-2 shadow-xl">
+        <span class="text-2xl">👑</span>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-sw text-xs sm:text-sm font-black text-yellow-300 tracking-wider">CREADOR</span>
-            <span id="menuLevelBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-400/20 text-yellow-200 border border-yellow-400/40">
-              Nivel 1
-            </span>
+            <span class="font-sw text-xs sm:text-sm font-black text-yellow-400 tracking-wider">CREADOR</span>
+            <span id="menuLevelBadge" class="text-[11px] font-bold bg-blue-600/80 px-2 py-0.5 rounded-full">Nivel 1</span>
           </div>
-          <div class="w-32 sm:w-44 h-2 bg-slate-800 rounded-full overflow-hidden mt-1">
-            <div id="menuXpBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all duration-300" style="width: 15%"></div>
+          <div class="w-32 sm:w-44 h-2 bg-slate-800 rounded-full overflow-hidden mt-1 border border-slate-700">
+            <div id="menuXpBar" class="h-full bg-gradient-to-r from-yellow-400 to-amber-500 transition-all" style="width: 10%;"></div>
           </div>
         </div>
       </div>
 
-      <!-- Center Tabs: Planeta & Equipo -->
-      <div class="flex flex-wrap items-center gap-2 bg-slate-950/80 border border-slate-700/80 rounded-2xl p-1.5 backdrop-blur-md shadow-xl">
-        <button id="btnTabPlay" onclick="toggleLobbyPanel('none')" class="btn-lego px-3 py-1.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-xs sm:text-sm tracking-wide">
-          LOBBY
-        </button>
-        <button id="btnTabTeam" onclick="toggleLobbyPanel('team')" class="btn-lego px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">
-          🛡️ EQUIPO
-        </button>
-        <button id="btnTabMap" onclick="toggleLobbyPanel('map')" class="btn-lego px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">
-          🪐 PLANETA
-        </button>
-        <button id="btnTabLocker" onclick="toggleLobbyPanel('locker')" class="btn-lego px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm">
-          🧱 TAQUILLA
-        </button>
+      <div class="flex items-center gap-2 bg-slate-900/85 border border-slate-700 backdrop-blur rounded-2xl p-1.5 shadow-xl">
+        <button id="btnTabPlay" onclick="toggleLobbyPanel('none')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-yellow-400 text-slate-950">LOBBY</button>
+        <button id="btnTabTeam" onclick="toggleLobbyPanel('team')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🛡️ EQUIPO</button>
+        <button id="btnTabMap" onclick="toggleLobbyPanel('map')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🪐 PLANETA</button>
+        <button id="btnTabLocker" onclick="toggleLobbyPanel('locker')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🧱 TAQUILLA</button>
       </div>
 
-      <!-- Right: Sound Toggle -->
-      <div class="hidden sm:flex items-center gap-2">
-        <span class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700 text-xs font-bold text-sky-300">
-          50 VS 50 • SIN TORMENTA
-        </span>
+      <div class="hidden md:flex items-center gap-2 bg-slate-900/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs font-bold text-emerald-300">
+        <span>50 VS 50 • SIN TORMENTA</span>
       </div>
     </div>
 
-    <!-- Center-Left: Expandable Drawer for Team / Map / Locker -->
-    <div class="flex-1 flex items-center justify-between py-3 min-h-0">
-      <div id="lobbyDrawer" class="hidden pointer-events-auto w-full max-w-sm bg-slate-950/88 border-2 border-yellow-400/60 rounded-3xl p-4 backdrop-blur-md shadow-2xl overflow-y-auto max-h-full menu-scroll">
-        <!-- Team Panel -->
-        <div id="panelTeam" class="hidden">
-          <h2 class="font-sw text-sm font-black text-yellow-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <span>🛡️</span> Elegí tu equipo
-          </h2>
-          <div class="grid grid-cols-1 gap-2.5">
-            <button id="btnTeamRebel" onclick="selectTeam('rebel')" class="btn-lego rounded-xl p-3 border-2 border-blue-400 bg-blue-600/30 hover:bg-blue-600/50 text-left shadow-lg">
-              <div class="text-lg font-black text-blue-300">ALIANZA REBELDE</div>
-              <div class="text-xs text-blue-100/80">50 minifiguras • Equipo Azul</div>
-              <div class="text-[11px] text-slate-300 mt-1">Luke, Han Solo, Yoda</div>
-            </button>
-            <button id="btnTeamEmpire" onclick="selectTeam('empire')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-red-950/40 hover:bg-red-900/50 text-left shadow-lg">
-              <div class="text-lg font-black text-red-400">IMPERIO GALÁCTICO</div>
-              <div class="text-xs text-red-100/80">50 minifiguras • Equipo Rojo</div>
-              <div class="text-[11px] text-slate-300 mt-1">Vader, Maul, Boba Fett</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Map Panel -->
-        <div id="panelMap" class="hidden">
-          <h2 class="font-sw text-sm font-black text-yellow-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-            <span>🪐</span> Planeta de batalla
-          </h2>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btnMapTatooine" onclick="selectMap('tatooine')" class="btn-lego rounded-xl px-3 py-2.5 border-2 border-yellow-400 bg-amber-600/30 text-left">
-              <div class="font-bold text-amber-200 text-sm">Tatooine</div>
-              <div class="text-[11px] text-amber-100/70">Desierto y dunas</div>
-            </button>
-            <button id="btnMapHoth" onclick="selectMap('hoth')" class="btn-lego rounded-xl px-3 py-2.5 border-2 border-slate-600 bg-cyan-900/30 text-left">
-              <div class="font-bold text-cyan-200 text-sm">Hoth</div>
-              <div class="text-[11px] text-cyan-100/70">Nieve y hielo</div>
-            </button>
-            <button id="btnMapEndor" onclick="selectMap('endor')" class="btn-lego rounded-xl px-3 py-2.5 border-2 border-slate-600 bg-emerald-900/30 text-left">
-              <div class="font-bold text-emerald-200 text-sm">Endor</div>
-              <div class="text-[11px] text-emerald-100/70">Bosque y búnker</div>
-            </button>
-            <button id="btnMapMustafar" onclick="selectMap('mustafar')" class="btn-lego rounded-xl px-3 py-2.5 border-2 border-slate-600 bg-orange-950/50 text-left">
-              <div class="font-bold text-orange-300 text-sm">Mustafar</div>
-              <div class="text-[11px] text-orange-100/70">Lava peligrosa</div>
-            </button>
-          </div>
-        </div>
-
-        <!-- Locker Panel (Character & Weapon) -->
-        <div id="panelLocker" class="hidden">
-          <h2 class="font-sw text-sm font-black text-yellow-400 uppercase tracking-wider mb-2 flex items-center gap-2">
-            <span>🧱</span> Personaje y arma
-          </h2>
-          <div class="text-[11px] text-slate-400 mb-2">Tu minifigura se actualiza en la plataforma:</div>
-          <div id="charGrid" class="grid grid-cols-2 gap-2 mb-3"></div>
-          <div class="text-[11px] text-slate-400 font-bold uppercase mb-1.5">Arma equipada</div>
-          <div id="weaponGrid" class="grid grid-cols-2 gap-2"></div>
+    <!-- Drawer Panels (Team / Map / Locker) -->
+    <div id="lobbyDrawer" class="hidden my-auto max-w-2xl w-full bg-slate-900/92 border border-slate-700 backdrop-blur-md rounded-2xl p-4 sm:p-5 shadow-2xl pointer-events-auto">
+      <div id="panelTeam" class="hidden">
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🛡️ Elegí tu equipo</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btnTeamRebel" onclick="selectTeam('rebel')" class="btn-lego rounded-xl p-4 border-2 border-blue-400 bg-blue-600/40 text-left shadow-lg">
+            <div class="font-sw font-black text-blue-200 text-base">ALIANZA REBELDE</div>
+            <div class="text-xs text-blue-100 mt-1">50 minifiguras • Equipo Azul</div>
+            <div class="text-xs text-slate-300 mt-1">Luke, Han Solo, Yoda, Stormtrooper rebelde</div>
+          </button>
+          <button id="btnTeamEmpire" onclick="selectTeam('empire')" class="btn-lego rounded-xl p-4 border-2 border-slate-600 bg-red-950/30 text-left shadow-lg">
+            <div class="font-sw font-black text-red-300 text-base">IMPERIO GALÁCTICO</div>
+            <div class="text-xs text-red-100 mt-1">50 minifiguras • Equipo Rojo</div>
+            <div class="text-xs text-slate-300 mt-1">Darth Vader, Darth Maul, Boba Fett, Trooper</div>
+          </button>
         </div>
       </div>
 
-      <!-- Spacer so the glowing platform in canvas stays centered & unobstructed -->
-      <div class="flex-1"></div>
+      <div id="panelMap" class="hidden">
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🪐 Planeta de batalla</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button id="btnMapTatooine" onclick="selectMap('tatooine')" class="btn-lego rounded-xl p-3 border-2 border-yellow-400 ring-2 ring-yellow-400/50 bg-amber-900/50 text-left">
+            <div class="font-sw text-xs font-black text-amber-200">Tatooine</div>
+            <div class="text-[11px] text-amber-100/80">Desierto y dunas</div>
+          </button>
+          <button id="btnMapHoth" onclick="selectMap('hoth')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-sky-900/50 text-left">
+            <div class="font-sw text-xs font-black text-sky-200">Hoth</div>
+            <div class="text-[11px] text-sky-100/80">Nieve y hielo</div>
+          </button>
+          <button id="btnMapEndor" onclick="selectMap('endor')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-emerald-900/50 text-left">
+            <div class="font-sw text-xs font-black text-emerald-200">Endor</div>
+            <div class="text-[11px] text-emerald-100/80">Bosque y búnker</div>
+          </button>
+          <button id="btnMapMustafar" onclick="selectMap('mustafar')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-red-950/60 text-left">
+            <div class="font-sw text-xs font-black text-orange-300">Mustafar</div>
+            <div class="text-[11px] text-orange-200/80">Lava peligrosa</div>
+          </button>
+        </div>
+      </div>
+
+      <div id="panelLocker" class="hidden">
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-2">🧱 Personaje y arma</h2>
+        <div class="text-xs text-slate-300 mb-3">Tu minifigura se actualiza en vivo en la plataforma.</div>
+        <div id="charGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
+        <div class="text-xs font-bold text-slate-300 mb-2">Arma equipada</div>
+        <div id="weaponGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
     </div>
 
-    <!-- Bottom Row: Current Match Summary + Big Yellow Fortnite PLAY Button -->
-    <div class="w-full flex flex-col sm:flex-row items-end justify-between gap-3 pointer-events-auto">
-      <div class="bg-slate-950/80 border border-slate-700/80 rounded-2xl px-4 py-2.5 backdrop-blur-md shadow-xl text-xs text-slate-200">
-        <div class="font-sw text-sm font-black text-yellow-300 tracking-wide">
-          LEGO STAR WARS: GALACTIC BATTLE
-        </div>
-        <div class="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]">
+    <!-- Bottom Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pointer-events-auto">
+      <div class="bg-slate-900/85 border border-slate-700 backdrop-blur rounded-2xl px-4 py-3 shadow-xl text-center sm:text-left">
+        <div class="font-sw text-lg sm:text-2xl font-black text-yellow-400 sw-title tracking-wider">LEGO STAR WARS: GALACTIC BATTLE</div>
+        <div class="text-xs sm:text-sm text-slate-300 mt-1">
           <span id="lobbySummaryTeam" class="font-bold text-blue-300">Alianza Rebelde</span> •
-          <span id="lobbySummaryMap" class="font-bold text-amber-200">Tatooine</span> •
-          <span id="lobbySummaryWeapon" class="font-bold text-sky-200">Bláster básico</span>
+          <span id="lobbySummaryMap" class="font-bold text-amber-300">Tatooine</span> •
+          <span id="lobbySummaryWeapon" class="font-bold text-cyan-300">Bláster básico</span>
         </div>
       </div>
 
-      <button onclick="startGame()" class="fortnite-play-btn font-sw w-full sm:w-auto px-12 py-4 rounded-2xl text-slate-950 font-black text-2xl sm:text-3xl tracking-widest uppercase">
+      <button onclick="startGame()" class="fortnite-play-btn font-sw font-black text-slate-950 text-xl sm:text-2xl px-10 py-4 rounded-2xl tracking-wider cursor-pointer">
         JUGAR
       </button>
     </div>
   </div>
 
-  <!-- Drop-In Banner (Transport Ship Phase) -->
-  <div id="dropOverlay" class="hidden fixed inset-x-0 top-20 sm:top-24 z-30 flex flex-col items-center gap-3 pointer-events-none px-4">
-    <div class="bg-slate-950/90 border-2 border-yellow-400 rounded-2xl px-5 py-2.5 text-center shadow-2xl backdrop-blur-md">
-      <div class="font-sw text-xs sm:text-base font-black text-yellow-300 tracking-wider">
-        PRESIONÁ <span class="px-2 py-0.5 bg-yellow-400 text-slate-950 rounded-md">ESPACIO</span> O TOCÁ SALTAR PARA DESPLEGARTE
+  <!-- HUD EN PARTIDA -->
+  <div id="hudOverlay" class="hidden fixed inset-0 z-10 pointer-events-none">
+    <!-- Top Scoreboard -->
+    <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-slate-950/80 border border-slate-700 rounded-2xl px-4 py-2 backdrop-blur shadow-xl">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+        <span class="text-xs font-bold text-blue-300 hidden sm:inline">REBELDES</span>
+        <span id="hudRebelCount" class="font-sw text-lg font-black text-blue-400">50</span>
+      </div>
+      <span class="text-xs font-sw text-slate-500">VS</span>
+      <div class="flex items-center gap-2">
+        <span id="hudEmpireCount" class="font-sw text-lg font-black text-red-400">50</span>
+        <span class="text-xs font-bold text-red-300 hidden sm:inline">IMPERIO</span>
+        <span class="w-3 h-3 rounded-full bg-red-500"></span>
       </div>
     </div>
-    <button onclick="jumpFromShip()" class="fortnite-play-btn pointer-events-auto font-sw px-8 py-3 rounded-2xl text-slate-950 font-black text-lg tracking-wider">
-      🚀 SALTAR
-    </button>
+
+    <!-- Creator Panel Button (Top Left) -->
+    <div class="absolute top-3 left-3 pointer-events-auto">
+      <button onclick="toggleCreatorMenu()" class="bg-amber-500/90 hover:bg-amber-400 text-slate-950 font-sw font-black text-xs px-3 py-2 rounded-xl shadow-lg cursor-pointer">
+        👑 CREADOR
+      </button>
+      <div id="creatorMenu" class="hidden mt-2 w-52 bg-slate-900/95 border border-yellow-500/60 rounded-xl p-2.5 shadow-2xl space-y-1.5 text-xs">
+        <button onclick="creatorUnlockAllFn()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-yellow-300">🔓 Desbloquear todo (Nv 100)</button>
+        <button onclick="creatorHeal()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-emerald-300">❤️ Curar + Escudo + Bloques</button>
+        <button onclick="creatorToggleGod()" id="btnGodMode" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-cyan-300">🛡️ Modo Dios: OFF</button>
+        <button onclick="creatorSpawnSquad()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-blue-300">➕ +5 Refuerzos aliados</button>
+        <button onclick="returnToMenu()" class="w-full text-left bg-red-900/70 hover:bg-red-800 px-2.5 py-1.5 rounded-lg font-bold text-red-200">🏠 Volver al Lobby</button>
+      </div>
+    </div>
+
+    <!-- Drop / Battle Bus Banner -->
+    <div id="dropOverlay" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-auto">
+      <div class="bg-slate-950/85 border border-yellow-400/70 px-5 py-2 rounded-xl font-sw text-xs sm:text-sm font-black text-yellow-300 text-center">
+        PRESIONÁ <span class="text-white">ESPACIO</span> O TOCÁ SALTAR PARA DESPLEGARTE
+      </div>
+      <button onclick="jumpFromShip()" class="fortnite-play-btn font-sw font-black text-slate-950 px-8 py-3 rounded-2xl text-base cursor-pointer">
+        🚀 SALTAR
+      </button>
+    </div>
+
+    <!-- Altitude Meter -->
+    <div id="altitudeMeter" class="hidden absolute right-4 top-36 flex flex-col items-center gap-1 bg-slate-950/80 border border-slate-700 rounded-xl p-2">
+      <span class="font-sw text-[10px] text-slate-400">ALT</span>
+      <div class="w-3 h-28 bg-slate-800 rounded-full overflow-hidden flex flex-col justify-end">
+        <div id="altitudeBar" class="w-full bg-gradient-to-t from-emerald-400 to-cyan-400" style="height: 100%;"></div>
+      </div>
+      <span id="altitudeText" class="font-sw text-[11px] font-bold text-cyan-300">1000m</span>
+      <span id="gliderHint" class="text-[9px] font-bold text-yellow-300 text-center">ESPACIO<br>PLANEADOR</span>
+    </div>
+
+    <!-- Kill Feed -->
+    <div id="killFeed" class="hidden sm:flex flex-col items-end gap-1 absolute top-36 left-3 max-w-[220px]"></div>
+
+    <!-- Toast Message -->
+    <div id="toastMsg" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-yellow-400/60 text-yellow-200 px-4 py-2 rounded-xl text-xs font-bold shadow-xl whitespace-nowrap"></div>
+
+    <!-- Bottom Player Stats -->
+    <div class="absolute bottom-3 left-3 bg-slate-950/85 border border-slate-700 rounded-2xl p-3 w-52 sm:w-64 shadow-xl">
+      <div class="flex justify-between items-center text-xs font-bold mb-1">
+        <span id="hudPlayerName" class="text-yellow-300 truncate">TÚ</span>
+        <span id="hudKills" class="text-slate-300">Elim: 0</span>
+      </div>
+      <div class="h-3 bg-slate-800 rounded-full overflow-hidden mb-1 border border-slate-700">
+        <div id="hudHpBar" class="h-full bg-emerald-500 transition-all" style="width: 100%;"></div>
+      </div>
+      <div class="h-2 bg-slate-800 rounded-full overflow-hidden mb-1.5 border border-slate-700">
+        <div id="hudShieldBar" class="h-full bg-cyan-400 transition-all" style="width: 50%;"></div>
+      </div>
+      <div class="flex justify-between text-[11px] font-bold text-slate-300">
+        <span id="hudHpText">HP 120/120</span>
+        <span id="hudBricks">🧱 60</span>
+      </div>
+    </div>
+
+    <!-- Weapon Slots -->
+    <div id="weaponSlots" class="absolute bottom-3 right-3 hidden sm:flex gap-1.5 pointer-events-auto"></div>
+
+    <!-- Mobile Controls -->
+    <div id="joystickZone" class="hidden fixed bottom-24 left-6 w-28 h-28 rounded-full bg-slate-900/45 border-2 border-white/25 pointer-events-auto">
+      <div id="joystickKnob" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-yellow-400/80 shadow-lg"></div>
+    </div>
+    <div id="touchControls" class="hidden fixed bottom-20 right-4 flex flex-col gap-2 pointer-events-auto">
+      <button ontouchstart="event.preventDefault(); touchFire(true)" ontouchend="event.preventDefault(); touchFire(false)" class="w-16 h-16 rounded-full bg-red-500/85 border-2 border-white/40 font-sw text-[10px] font-black text-white shadow-xl">DISPARO</button>
+      <button ontouchstart="event.preventDefault(); buildWall()" class="w-14 h-14 rounded-full bg-amber-500/85 border-2 border-white/40 font-sw text-[10px] font-black text-slate-950 shadow-xl">MURO</button>
+    </div>
   </div>
 
-  <!-- Altitude Meter (Skydive / Glider Phase) -->
-  <div id="altitudeMeter" class="hidden fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 pointer-events-none flex flex-col items-center gap-2 bg-slate-950/85 border border-sky-400/60 rounded-2xl p-2.5 shadow-xl">
-    <span class="text-[10px] font-black text-sky-300 font-sw">ALT</span>
-    <div class="relative w-3.5 h-36 bg-slate-800 rounded-full overflow-hidden border border-slate-600">
-      <div id="altitudeBar" class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-emerald-400 via-sky-400 to-yellow-300 transition-all duration-75" style="height: 100%"></div>
+  <!-- END SCREEN -->
+  <div id="endOverlay" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-yellow-400/80 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl">
+      <div id="endTitle" class="font-sw text-3xl font-black text-yellow-400 mb-2">¡VICTORIA!</div>
+      <div id="endSubtitle" class="text-sm text-slate-300 mb-5">Tu equipo dominó la galaxia.</div>
+      <div class="bg-slate-800/80 rounded-2xl p-4 mb-5 flex justify-around text-sm font-bold">
+        <div><div class="text-slate-400 text-xs">ELIMINACIONES</div><div id="endKills" class="font-sw text-xl text-yellow-300">0</div></div>
+        <div><div class="text-slate-400 text-xs">NIVEL</div><div id="endLevel" class="font-sw text-xl text-cyan-300">1</div></div>
+      </div>
+      <div class="flex gap-3 justify-center">
+        <button onclick="startGame()" class="fortnite-play-btn font-sw font-black text-slate-950 px-6 py-3 rounded-xl cursor-pointer">JUGAR DE NUEVO</button>
+        <button onclick="returnToMenu()" class="bg-slate-700 hover:bg-slate-600 font-sw font-bold text-white px-5 py-3 rounded-xl cursor-pointer">LOBBY</button>
+      </div>
     </div>
-    <span id="altitudeText" class="text-xs font-black text-white font-sw">1000m</span>
-    <span id="gliderHint" class="text-[9px] font-bold text-yellow-300 text-center leading-tight">ESPACIO<br/>PLANEADOR</span>
   </div>
-<!-- ... existing code ... -->
-        } else if (type === 'chest') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(523, now);
-          osc.frequency.setValueAtTime(659, now + 0.07);
-          osc.frequency.setValueAtTime(784, now + 0.14);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-          osc.start(now);
-          osc.stop(now + 0.29);
-        } else if (type === 'jump') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(90, now + 0.32);
-          gain.gain.setValueAtTime(0.09, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
-          osc.start(now);
-          osc.stop(now + 0.34);
-        } else if (type === 'glider') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(240, now);
-          osc.frequency.exponentialRampToValueAtTime(480, now + 0.18);
-          gain.gain.setValueAtTime(0.07, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-          osc.start(now);
-          osc.stop(now + 0.21);
-        } else if (type === 'victory') {
-// ... existing code ...
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const WORLD_SIZE = 2400;
+
+    const MAPS = {
+      tatooine: { name: 'Tatooine', ground: '#d9a05b', rock: '#92400e', accent: '#f59e0b' },
+      hoth:     { name: 'Hoth',     ground: '#e2e8f0', rock: '#94a3b8', accent: '#38bdf8' },
+      endor:    { name: 'Endor',    ground: '#2f6f3e', rock: '#14532d', accent: '#4ade80' },
+      mustafar: { name: 'Mustafar', ground: '#3b1d1d', rock: '#1f1212', accent: '#f97316' }
+    };
+
+    const CHARACTERS = {
+      rebel: [
+        { id: 'luke', name: 'Luke Skywalker', level: 1, body: '#f8fafc', head: '#facc15', helmet: '#92400e' },
+        { id: 'han',  name: 'Han Solo',       level: 5, body: '#1e293b', head: '#facc15', helmet: '#78350f' },
+        { id: 'yoda', name: 'Yoda',           level: 15, body: '#a16207', head: '#4ade80', helmet: '' },
+        { id: 'mando',name: 'Mandaloriano',   level: 40, body: '#64748b', head: '#334155', helmet: '#94a3b8' }
+      ],
+      empire: [
+        { id: 'storm', name: 'Stormtrooper',  level: 1, body: '#f1f5f9', head: '#f8fafc', helmet: '#e2e8f0' },
+        { id: 'maul',  name: 'Darth Maul',    level: 10, body: '#0f172a', head: '#dc2626', helmet: '#111827' },
+        { id: 'vader', name: 'Darth Vader',   level: 25, body: '#0f172a', head: '#1e293b', helmet: '#020617' },
+        { id: 'boba',  name: 'Boba Fett',     level: 35, body: '#166534', head: '#14532d', helmet: '#15803d' }
+      ]
+    };
+
+    const WEAPONS = [
+      { id: 'blaster', name: 'Bláster básico', level: 1,  type: 'ranged', dmg: 18, fireRate: 0.28, speed: 680, color: '#38bdf8' },
+      { id: 'dl44',    name: 'Pistola DL-44',  level: 2,  type: 'ranged', dmg: 24, fireRate: 0.25, speed: 740, color: '#facc15' },
+      { id: 'e11',     name: 'Rifle E-11',     level: 4,  type: 'ranged', dmg: 16, fireRate: 0.14, speed: 780, color: '#f43f5e' },
+      { id: 'wookiee', name: 'Arco Wookiee',   level: 7,  type: 'ranged', dmg: 38, fireRate: 0.55, speed: 820, color: '#a855f7' },
+      { id: 'sniper',  name: 'Francotirador',  level: 10, type: 'ranged', dmg: 55, fireRate: 0.85, speed: 1050, color: '#22d3ee' },
+      { id: 'saberB',  name: 'Sable Azul',     level: 15, type: 'melee',  dmg: 45, fireRate: 0.3,  range: 75, color: '#38bdf8' },
+      { id: 'saberR',  name: 'Sable Rojo',     level: 20, type: 'melee',  dmg: 50, fireRate: 0.3,  range: 75, color: '#ef4444' },
+      { id: 'saberD',  name: 'Sable Doble',    level: 30, type: 'melee',  dmg: 65, fireRate: 0.24, range: 92, color: '#a855f7' }
+    ];
+
+    // State
+    let selectedTeam = 'rebel';
+    let selectedMap = 'tatooine';
+    let selectedCharId = 'luke';
+    let selectedWeaponId = 'blaster';
+    let playerLevel = 1;
+    let playerXP = 0;
+    let creatorUnlockedAll = false;
+    let godMode = false;
+
     let gameState = 'menu'; // menu | bus | skydive | glider | playing | ended
     let units = [];
     let projectiles = [];
@@ -201,66 +289,111 @@
     let obstacles = [];
     let chests = [];
     let lavaRivers = [];
-    let killFeed = [];
     let windStreaks = [];
     let player = null;
-
-    let transportShip = {
-      startX: 160, startY: WORLD_SIZE * 0.5,
-      endX: WORLD_SIZE - 160, endY: WORLD_SIZE * 0.5,
-      x: 160, y: WORLD_SIZE * 0.5,
-      angle: 0, progress: 0, duration: 15
-    };
+    let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 };
     let cameraZoom = 1;
     let targetZoom = 1;
     let playerAltitude = 1000;
     let lobbyTime = 0;
+    let toastTimer = 0;
+    let transportShip = { startX: 160, startY: 500, endX: WORLD_SIZE - 160, endY: 1900, x: 160, y: 500, angle: 0, progress: 0, duration: 15 };
 
-    let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 };
-// ... existing code ...
+    // Input
+    const keys = {};
+    const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+    const touchMove = { active: false, dx: 0, dy: 0 };
+    let touchFiring = false;
+
+    // Audio
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playSound(type) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (type === 'laser') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(760, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
+      } else if (type === 'saber') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.start(now); osc.stop(now + 0.14);
+      } else if (type === 'chest') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(659, now + 0.07);
+        osc.frequency.setValueAtTime(784, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.29);
+      } else if (type === 'jump') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(90, now + 0.32);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+        osc.start(now); osc.stop(now + 0.34);
+      } else if (type === 'glider') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.18);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.21);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      toastTimer = 3.2;
+    }
+
     function toggleLobbyPanel(panel) {
       const drawer = document.getElementById('lobbyDrawer');
-      const pTeam = document.getElementById('panelTeam');
-      const pMap = document.getElementById('panelMap');
-      const pLocker = document.getElementById('panelLocker');
       ['panelTeam', 'panelMap', 'panelLocker'].forEach(id => document.getElementById(id).classList.add('hidden'));
       ['btnTabPlay', 'btnTabTeam', 'btnTabMap', 'btnTabLocker'].forEach(id => {
         const b = document.getElementById(id);
         b.classList.remove('bg-yellow-400', 'text-slate-950');
         b.classList.add('bg-slate-800', 'text-slate-200');
       });
-
       if (panel === 'none') {
         drawer.classList.add('hidden');
         document.getElementById('btnTabPlay').classList.add('bg-yellow-400', 'text-slate-950');
         document.getElementById('btnTabPlay').classList.remove('bg-slate-800', 'text-slate-200');
       } else {
         drawer.classList.remove('hidden');
-        if (panel === 'team') {
-          pTeam.classList.remove('hidden');
-          document.getElementById('btnTabTeam').classList.add('bg-yellow-400', 'text-slate-950');
-          document.getElementById('btnTabTeam').classList.remove('bg-slate-800', 'text-slate-200');
-        } else if (panel === 'map') {
-          pMap.classList.remove('hidden');
-          document.getElementById('btnTabMap').classList.add('bg-yellow-400', 'text-slate-950');
-          document.getElementById('btnTabMap').classList.remove('bg-slate-800', 'text-slate-200');
-        } else if (panel === 'locker') {
-          pLocker.classList.remove('hidden');
-          document.getElementById('btnTabLocker').classList.add('bg-yellow-400', 'text-slate-950');
-          document.getElementById('btnTabLocker').classList.remove('bg-slate-800', 'text-slate-200');
-        }
+        const mapIds = { team: ['panelTeam', 'btnTabTeam'], map: ['panelMap', 'btnTabMap'], locker: ['panelLocker', 'btnTabLocker'] };
+        document.getElementById(mapIds[panel][0]).classList.remove('hidden');
+        const btn = document.getElementById(mapIds[panel][1]);
+        btn.classList.add('bg-yellow-400', 'text-slate-950');
+        btn.classList.remove('bg-slate-800', 'text-slate-200');
       }
     }
 
     function selectTeam(team) {
       selectedTeam = team;
       selectedCharId = CHARACTERS[team][0].id;
-      document.getElementById('btnTeamRebel').className =
-        'btn-lego rounded-xl p-3 border-2 text-left shadow-lg ' +
-        (team === 'rebel' ? 'border-blue-400 bg-blue-600/40' : 'border-slate-600 bg-blue-950/30');
-      document.getElementById('btnTeamEmpire').className =
-        'btn-lego rounded-xl p-3 border-2 text-left shadow-lg ' +
-        (team === 'empire' ? 'border-red-400 bg-red-600/40' : 'border-slate-600 bg-red-950/30');
+      document.getElementById('btnTeamRebel').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg ' + (team === 'rebel' ? 'border-blue-400 bg-blue-600/40' : 'border-slate-600 bg-blue-950/30');
+      document.getElementById('btnTeamEmpire').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg ' + (team === 'empire' ? 'border-red-400 bg-red-600/40' : 'border-slate-600 bg-red-950/30');
       renderMenuSelectors();
     }
 
@@ -268,13 +401,8 @@
       selectedMap = mapKey;
       ['tatooine', 'hoth', 'endor', 'mustafar'].forEach(k => {
         const el = document.getElementById('btnMap' + k.charAt(0).toUpperCase() + k.slice(1));
-        if (k === mapKey) {
-          el.classList.add('border-yellow-400', 'ring-2', 'ring-yellow-400/50');
-          el.classList.remove('border-slate-600');
-        } else {
-          el.classList.remove('border-yellow-400', 'ring-2', 'ring-yellow-400/50');
-          el.classList.add('border-slate-600');
-        }
+        if (k === mapKey) { el.classList.add('border-yellow-400', 'ring-2', 'ring-yellow-400/50'); el.classList.remove('border-slate-600'); }
+        else { el.classList.remove('border-yellow-400', 'ring-2', 'ring-yellow-400/50'); el.classList.add('border-slate-600'); }
       });
       renderMenuSelectors();
     }
@@ -285,56 +413,118 @@
       document.getElementById('menuXpBar').style.width = `${Math.min(100, (playerXP / needed) * 100)}%`;
 
       const teamSum = document.getElementById('lobbySummaryTeam');
-      if (teamSum) {
-        teamSum.textContent = selectedTeam === 'rebel' ? 'Alianza Rebelde' : 'Imperio Galáctico';
-        teamSum.className = 'font-bold ' + (selectedTeam === 'rebel' ? 'text-blue-300' : 'text-red-400');
-      }
-      const mapSum = document.getElementById('lobbySummaryMap');
-      if (mapSum) mapSum.textContent = MAPS[selectedMap].name;
-      const wSum = document.getElementById('lobbySummaryWeapon');
+      teamSum.textContent = selectedTeam === 'rebel' ? 'Alianza Rebelde' : 'Imperio Galáctico';
+      teamSum.className = 'font-bold ' + (selectedTeam === 'rebel' ? 'text-blue-300' : 'text-red-400');
+      document.getElementById('lobbySummaryMap').textContent = MAPS[selectedMap].name;
       const wObj = WEAPONS.find(w => w.id === selectedWeaponId) || WEAPONS[0];
-      if (wSum) wSum.textContent = wObj.name;
+      document.getElementById('lobbySummaryWeapon').textContent = wObj.name;
 
       const charGrid = document.getElementById('charGrid');
-// ... existing code ...
-    function returnToMenu() {
-      gameState = 'menu';
-      cameraZoom = 1;
-      targetZoom = 1;
-      document.getElementById('menuOverlay').classList.remove('hidden');
-      document.getElementById('hudOverlay').classList.add('hidden');
-      document.getElementById('endOverlay').classList.add('hidden');
-      document.getElementById('dropOverlay').classList.add('hidden');
-      document.getElementById('altitudeMeter').classList.add('hidden');
-      document.getElementById('joystickZone').classList.add('hidden');
-      toggleLobbyPanel('none');
-      renderMenuSelectors();
+      charGrid.innerHTML = '';
+      CHARACTERS[selectedTeam].forEach(c => {
+        const unlocked = creatorUnlockedAll || playerLevel >= c.level;
+        const btn = document.createElement('button');
+        btn.className = `p-2 rounded-xl border text-left text-xs ${selectedCharId === c.id ? 'border-yellow-400 bg-yellow-400/20' : 'border-slate-600 bg-slate-800/70'} ${unlocked ? 'cursor-pointer' : 'opacity-50'}`;
+        btn.innerHTML = `<div class="font-bold">${c.name}</div><div class="text-[10px] text-slate-300">${unlocked ? 'Desbloqueado' : 'Nivel ' + c.level}</div>`;
+        if (unlocked) btn.onclick = () => { selectedCharId = c.id; renderMenuSelectors(); };
+        charGrid.appendChild(btn);
+      });
+
+      const weaponGrid = document.getElementById('weaponGrid');
+      weaponGrid.innerHTML = '';
+      WEAPONS.forEach(w => {
+        const unlocked = creatorUnlockedAll || playerLevel >= w.level;
+        const btn = document.createElement('button');
+        btn.className = `p-2 rounded-xl border text-left text-xs ${selectedWeaponId === w.id ? 'border-cyan-400 bg-cyan-400/20' : 'border-slate-600 bg-slate-800/70'} ${unlocked ? 'cursor-pointer' : 'opacity-50'}`;
+        btn.innerHTML = `<div class="font-bold">${w.name}</div><div class="text-[10px] text-slate-300">${unlocked ? 'Listo' : 'Nivel ' + w.level}</div>`;
+        if (unlocked) btn.onclick = () => { selectedWeaponId = w.id; renderMenuSelectors(); };
+        weaponGrid.appendChild(btn);
+      });
     }
-// ... existing code ...
+
+    function renderWeaponSlots() {
+      const container = document.getElementById('weaponSlots');
+      container.innerHTML = '';
+      WEAPONS.forEach((w, idx) => {
+        const unlocked = creatorUnlockedAll || playerLevel >= w.level;
+        if (!unlocked) return;
+        const active = player && player.weapon.id === w.id;
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-2 rounded-xl border text-[11px] font-bold cursor-pointer ${active ? 'bg-yellow-400 text-slate-950 border-white' : 'bg-slate-900/85 text-slate-200 border-slate-600'}`;
+        btn.textContent = `${idx + 1}. ${w.name.split(' ')[0]}`;
+        btn.onclick = () => { if (player) { player.weapon = w; selectedWeaponId = w.id; renderWeaponSlots(); } };
+        container.appendChild(btn);
+      });
+    }
+
+    function addXP(amount) {
+      playerXP += amount;
+      let needed = 100 + playerLevel * 20;
+      while (playerXP >= needed && playerLevel < 100) {
+        playerXP -= needed;
+        playerLevel++;
+        needed = 100 + playerLevel * 20;
+        showToast(`⭐ ¡Subiste a Nivel ${playerLevel}!`);
+        renderWeaponSlots();
+      }
+    }
+
+    function generateWorld() {
+      obstacles = [];
+      chests = [];
+      lavaRivers = [];
+      const m = MAPS[selectedMap];
+      if (selectedMap === 'mustafar') {
+        lavaRivers.push({ x: WORLD_SIZE * 0.44, y: 0, w: 150, h: WORLD_SIZE });
+        // Safe bridges
+        for (let i = 1; i <= 4; i++) {
+          obstacles.push({ x: WORLD_SIZE * 0.44 - 20, y: i * 480, w: 190, h: 90, isBridge: true, color: '#64748b' });
+        }
+      }
+      for (let i = 0; i < 42; i++) {
+        obstacles.push({
+          x: 160 + Math.random() * (WORLD_SIZE - 320),
+          y: 160 + Math.random() * (WORLD_SIZE - 320),
+          w: 50 + Math.random() * 60,
+          h: 50 + Math.random() * 60,
+          color: m.rock,
+          isWall: false
+        });
+      }
+      for (let i = 0; i < 22; i++) {
+        chests.push({ x: 180 + Math.random() * (WORLD_SIZE - 360), y: 180 + Math.random() * (WORLD_SIZE - 360), opened: false });
+      }
+    }
+
+    function isInLava(x, y) {
+      if (selectedMap !== 'mustafar') return false;
+      for (const b of obstacles) {
+        if (b.isBridge && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return false;
+      }
+      for (const l of lavaRivers) {
+        if (x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h) return true;
+      }
+      return false;
+    }
+
+    function createUnit(team, x, y, isPlayer, isHero) {
+      const list = CHARACTERS[team];
+      const charDef = isPlayer ? (list.find(c => c.id === selectedCharId) || list[0]) : list[Math.floor(Math.random() * list.length)];
+      const weaponDef = isPlayer ? (WEAPONS.find(w => w.id === selectedWeaponId) || WEAPONS[0]) : WEAPONS[Math.floor(Math.random() * (isHero ? 6 : 3))];
       return {
         id: Math.random().toString(36).slice(2),
         name: isPlayer ? `TÚ (${charDef.name})` : charDef.name,
-        team,
-        isPlayer,
-        isHero,
-        x, y,
-        vx: 0, vy: 0,
-        radius: isPlayer ? 18 : 16,
+        team, isPlayer, isHero,
+        x, y, radius: isPlayer ? 18 : 16,
         angle: team === 'rebel' ? 0 : Math.PI,
         hp: isPlayer ? 120 : (isHero ? 110 : 75),
         maxHp: isPlayer ? 120 : (isHero ? 110 : 75),
         shield: isPlayer ? 50 : 0,
         bricks: isPlayer ? 60 : 0,
         weapon: weaponDef,
-        cooldown: 0,
-        swingTimer: 0,
-        kills: 0,
-        charDef,
-        aiTimer: Math.random() * 1.5,
-        strafeDir: Math.random() > 0.5 ? 1 : -1,
-        inBus: true,
-        altitude: 1000,
-        isGliding: false,
+        cooldown: 0, swingTimer: 0, kills: 0, charDef,
+        aiTimer: Math.random() * 1.5, strafeDir: Math.random() > 0.5 ? 1 : -1,
+        inBus: true, altitude: 1000, isGliding: false,
         jumpAt: 0.1 + Math.random() * 0.8
       };
     }
@@ -342,149 +532,198 @@
     function startGame() {
       initAudio();
       gameState = 'bus';
-      units = [];
-      projectiles = [];
-      particles = [];
-      killFeed = [];
-      windStreaks = [];
-
+      units = []; projectiles = []; particles = []; windStreaks = [];
       generateWorld();
 
-      // Configure diagonal/random flight path across the entire map
       const fromTop = Math.random() > 0.5;
       transportShip = {
         startX: 180,
-        startY: fromTop ? 360 + Math.random() * 500 : WORLD_SIZE - (360 + Math.random() * 500),
+        startY: fromTop ? 360 + Math.random() * 450 : WORLD_SIZE - (360 + Math.random() * 450),
         endX: WORLD_SIZE - 180,
-        endY: fromTop ? WORLD_SIZE - (360 + Math.random() * 500) : 360 + Math.random() * 500,
-        x: 180,
-        y: 360,
-        angle: 0,
-        progress: 0,
-        duration: 15
+        endY: fromTop ? WORLD_SIZE - (360 + Math.random() * 450) : 360 + Math.random() * 450,
+        x: 180, y: 360, angle: 0, progress: 0, duration: 15
       };
       transportShip.x = transportShip.startX;
       transportShip.y = transportShip.startY;
-      transportShip.angle = Math.atan2(
-        transportShip.endY - transportShip.startY,
-        transportShip.endX - transportShip.startX
-      );
+      transportShip.angle = Math.atan2(transportShip.endY - transportShip.startY, transportShip.endX - transportShip.startX);
 
-      cameraZoom = 0.55;
-      targetZoom = 0.55;
-      playerAltitude = 1000;
+      cameraZoom = 0.55; targetZoom = 0.55; playerAltitude = 1000;
 
-      // Spawn 50 Rebels & 50 Empire inside the transport ship
-      const playerTeam = selectedTeam;
       for (let i = 0; i < 50; i++) {
-        const isHero = i < 4;
-        const isP = playerTeam === 'rebel' && i === 0;
-        const u = createUnit('rebel', transportShip.x, transportShip.y, isP, isHero);
+        const isP = selectedTeam === 'rebel' && i === 0;
+        const u = createUnit('rebel', transportShip.x, transportShip.y, isP, i < 4);
         u.jumpAt = isP ? 99 : (0.08 + (i % 10) * 0.082 + Math.random() * 0.03);
         units.push(u);
         if (isP) player = u;
       }
-
       for (let i = 0; i < 50; i++) {
-        const isHero = i < 4;
-        const isP = playerTeam === 'empire' && i === 0;
-        const u = createUnit('empire', transportShip.x, transportShip.y, isP, isHero);
+        const isP = selectedTeam === 'empire' && i === 0;
+        const u = createUnit('empire', transportShip.x, transportShip.y, isP, i < 4);
         u.jumpAt = isP ? 99 : (0.1 + (i % 10) * 0.08 + Math.random() * 0.03);
         units.push(u);
         if (isP) player = u;
       }
 
-      camera.x = transportShip.x;
-      camera.y = transportShip.y;
-
+      camera.x = transportShip.x; camera.y = transportShip.y;
       document.getElementById('menuOverlay').classList.add('hidden');
       document.getElementById('endOverlay').classList.add('hidden');
       document.getElementById('hudOverlay').classList.remove('hidden');
       document.getElementById('dropOverlay').classList.remove('hidden');
       document.getElementById('altitudeMeter').classList.add('hidden');
+      document.getElementById('creatorMenu').classList.add('hidden');
 
       const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth < 768;
-      if (isTouch) {
-        document.getElementById('touchControls').classList.remove('hidden');
-        document.getElementById('joystickZone').classList.remove('hidden');
-      } else {
-        document.getElementById('touchControls').classList.add('hidden');
-        document.getElementById('joystickZone').classList.add('hidden');
-      }
-
+      document.getElementById('touchControls').classList.toggle('hidden', !isTouch);
+      document.getElementById('joystickZone').classList.toggle('hidden', !isTouch);
       renderWeaponSlots();
+    }
+
+    function returnToMenu() {
+      gameState = 'menu'; cameraZoom = 1; targetZoom = 1;
+      document.getElementById('menuOverlay').classList.remove('hidden');
+      document.getElementById('hudOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
+      document.getElementById('dropOverlay').classList.add('hidden');
+      document.getElementById('altitudeMeter').classList.add('hidden');
+      document.getElementById('joystickZone').classList.add('hidden');
+      document.getElementById('touchControls').classList.add('hidden');
+      toggleLobbyPanel('none');
+      renderMenuSelectors();
     }
 
     function jumpFromShip() {
       if (gameState !== 'bus' || !player) return;
       gameState = 'skydive';
       player.inBus = false;
-      player.x = transportShip.x;
-      player.y = transportShip.y;
-      player.altitude = 1000;
-      playerAltitude = 1000;
-      targetZoom = 0.62;
+      player.x = transportShip.x; player.y = transportShip.y;
+      player.altitude = 1000; playerAltitude = 1000; targetZoom = 0.65;
       document.getElementById('dropOverlay').classList.add('hidden');
       document.getElementById('altitudeMeter').classList.remove('hidden');
       playSound('jump');
-      showToast('🪂 ¡Caída libre! Movete con WASD o flechas para elegir dónde caer.');
+      showToast('🪂 ¡Caída libre! Movete con WASD o flechas.');
     }
 
     function deployGlider() {
       if (gameState !== 'skydive' || !player) return;
-      gameState = 'glider';
-      player.isGliding = true;
-      targetZoom = 0.85;
+      gameState = 'glider'; player.isGliding = true; targetZoom = 0.85;
       playSound('glider');
       showToast('✨ ¡Planeador LEGO desplegado!');
     }
-// ... existing code ...
+
+    function buildWall() {
+      if (gameState !== 'playing' || !player || player.hp <= 0 || player.bricks < 10) return;
+      player.bricks -= 10;
+      const wx = player.x + Math.cos(player.angle) * 52 - 22;
+      const wy = player.y + Math.sin(player.angle) * 52 - 12;
+      obstacles.push({ x: wx, y: wy, w: 44, h: 24, color: '#facc15', isWall: true, hp: 100 });
+      spawnBricksBurst(wx + 22, wy + 12, '#facc15', 8);
+    }
+
+    function spawnBricksBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = 40 + Math.random() * 140;
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.3, color, size: 4 + Math.random() * 4 });
+      }
+    }
+
+    function fireWeapon(u) {
+      if (u.cooldown > 0) return;
+      u.cooldown = u.weapon.fireRate;
+      if (u.weapon.type === 'melee') {
+        u.swingTimer = 0.16;
+        if (u.isPlayer) playSound('saber');
+        for (const t of units) {
+          if (t.hp <= 0 || t.team === u.team || t.inBus || t.altitude > 0) continue;
+          const d = Math.hypot(t.x - u.x, t.y - u.y);
+          if (d <= u.weapon.range + t.radius) damageUnit(t, u.weapon.dmg, u);
+        }
+      } else {
+        if (u.isPlayer) playSound('laser');
+        projectiles.push({
+          x: u.x + Math.cos(u.angle) * 20,
+          y: u.y + Math.sin(u.angle) * 20,
+          vx: Math.cos(u.angle) * u.weapon.speed,
+          vy: Math.sin(u.angle) * u.weapon.speed,
+          team: u.team, owner: u, dmg: u.weapon.dmg, color: u.weapon.color, life: 1.2
+        });
+      }
+    }
+
+    function damageUnit(target, dmg, attacker) {
+      if (target.isPlayer && godMode) return;
+      if (target.shield > 0) {
+        const ab = Math.min(target.shield, dmg);
+        target.shield -= ab; dmg -= ab;
+      }
+      target.hp -= dmg;
+      spawnBricksBurst(target.x, target.y, target.team === 'rebel' ? '#38bdf8' : '#ef4444', 5);
+      if (target.hp <= 0) {
+        target.hp = 0;
+        spawnBricksBurst(target.x, target.y, '#facc15', 14);
+        if (attacker) {
+          attacker.kills++;
+          if (attacker.isPlayer) addXP(45);
+          addKillFeed(`${attacker.name} eliminó a ${target.name}`);
+        }
+      }
+    }
+
+    function addKillFeed(text) {
+      const kf = document.getElementById('killFeed');
+      const div = document.createElement('div');
+      div.className = 'bg-slate-950/75 border border-slate-700 text-[10px] px-2 py-1 rounded text-slate-200 truncate w-full';
+      div.textContent = text;
+      kf.prepend(div);
+      while (kf.children.length > 4) kf.removeChild(kf.lastChild);
+    }
+
+    // Creator Panel Functions
+    function toggleCreatorMenu() { document.getElementById('creatorMenu').classList.toggle('hidden'); }
+    function creatorUnlockAllFn() { creatorUnlockedAll = true; playerLevel = 100; renderWeaponSlots(); showToast('🔓 ¡Todo desbloqueado (Nivel 100)!'); }
+    function creatorHeal() { if (player) { player.hp = player.maxHp; player.shield = 100; player.bricks += 100; showToast('❤️ ¡Vida, escudo y bloques recargados!'); } }
+    function creatorToggleGod() { godMode = !godMode; document.getElementById('btnGodMode').textContent = `🛡️ Modo Dios: ${godMode ? 'ON' : 'OFF'}`; }
+    function creatorSpawnSquad() {
+      if (!player) return;
+      for (let i = 0; i < 5; i++) {
+        const u = createUnit(player.team, player.x + (Math.random() - 0.5) * 120, player.y + (Math.random() - 0.5) * 120, false, true);
+        u.inBus = false; u.altitude = 0;
+        units.push(u);
+      }
+      showToast('➕ ¡+5 refuerzos aliados desplegados!');
+    }
+
+    function touchFire(state) { touchFiring = state; }
+
+    // Update Loop
     function update(dt) {
       if (toastTimer > 0) {
         toastTimer -= dt;
         if (toastTimer <= 0) document.getElementById('toastMsg').classList.add('hidden');
       }
-      if (gameState === 'menu') {
-        lobbyTime += dt;
-        return;
-      }
+      if (gameState === 'menu') { lobbyTime += dt; return; }
       if (gameState === 'ended') return;
 
-      // Smooth camera zoom interpolation
       cameraZoom += (targetZoom - cameraZoom) * Math.min(1, 3.8 * dt);
 
-      // Update transport ship route while active
       if (transportShip.progress < 1) {
         transportShip.progress = Math.min(1, transportShip.progress + dt / transportShip.duration);
         transportShip.x = transportShip.startX + (transportShip.endX - transportShip.startX) * transportShip.progress;
         transportShip.y = transportShip.startY + (transportShip.endY - transportShip.startY) * transportShip.progress;
-
-        // Release squads of bots dynamically along the flight path
         for (const u of units) {
           if (!u.isPlayer && u.inBus && transportShip.progress >= u.jumpAt) {
             u.inBus = false;
-            u.x = transportShip.x + (Math.random() - 0.5) * 90;
-            u.y = transportShip.y + (Math.random() - 0.5) * 90;
-            u.altitude = 900;
-            u.isGliding = Math.random() > 0.4;
+            u.x = transportShip.x + (Math.random() - 0.5) * 80;
+            u.y = transportShip.y + (Math.random() - 0.5) * 80;
+            u.altitude = 900; u.isGliding = Math.random() > 0.4;
           }
         }
-
-        // Auto-eject player at end of route
-        if (transportShip.progress >= 1 && gameState === 'bus') {
-          jumpFromShip();
-        }
+        if (transportShip.progress >= 1 && gameState === 'bus') jumpFromShip();
       }
 
-      // Wind streaks during skydive / glider
       if (gameState === 'skydive' || gameState === 'glider') {
-        if (Math.random() < (gameState === 'skydive' ? 0.75 : 0.3)) {
-          windStreaks.push({
-            x: Math.random() * canvas.width,
-            y: -20,
-            len: gameState === 'skydive' ? 40 + Math.random() * 55 : 22 + Math.random() * 25,
-            speed: gameState === 'skydive' ? 780 + Math.random() * 350 : 320 + Math.random() * 140
-          });
+        if (Math.random() < (gameState === 'skydive' ? 0.7 : 0.3)) {
+          windStreaks.push({ x: Math.random() * canvas.width, y: -20, len: 30 + Math.random() * 45, speed: gameState === 'skydive' ? 750 : 320 });
         }
       }
       for (let i = windStreaks.length - 1; i >= 0; i--) {
@@ -492,26 +731,23 @@
         if (windStreaks[i].y > canvas.height + 60) windStreaks.splice(i, 1);
       }
 
-      // Update units
+      let rebelAlive = 0, empireAlive = 0;
+
       for (const u of units) {
         if (u.hp <= 0) continue;
-        if (u.inBus) {
-          u.x = transportShip.x;
-          u.y = transportShip.y;
-          continue;
-        }
-        // Bot falling down
+        if (u.team === 'rebel') rebelAlive++; else empireAlive++;
+
+        if (u.inBus) { u.x = transportShip.x; u.y = transportShip.y; continue; }
         if (!u.isPlayer && u.altitude > 0) {
           u.altitude = Math.max(0, u.altitude - (u.isGliding ? 230 : 380) * dt);
-          const spreadAng = Math.atan2(WORLD_SIZE / 2 - u.y, WORLD_SIZE / 2 - u.x);
-          u.x += Math.cos(spreadAng + (u.strafeDir * 0.6)) * 120 * dt;
-          u.y += Math.sin(spreadAng + (u.strafeDir * 0.6)) * 120 * dt;
+          const ang = Math.atan2(WORLD_SIZE / 2 - u.y, WORLD_SIZE / 2 - u.x);
+          u.x += Math.cos(ang + u.strafeDir * 0.5) * 120 * dt;
+          u.y += Math.sin(ang + u.strafeDir * 0.5) * 120 * dt;
           continue;
         }
         if (u.cooldown > 0) u.cooldown -= dt;
         if (u.swingTimer > 0) u.swingTimer -= dt;
 
-        // Player skydive / glider controls
         if (u.isPlayer && (gameState === 'skydive' || gameState === 'glider')) {
           let mx = 0, my = 0;
           if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
@@ -520,31 +756,17 @@
           if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
           if (touchMove.active) { mx = touchMove.dx; my = touchMove.dy; }
           const mag = Math.hypot(mx, my);
-          const steerSpd = gameState === 'skydive' ? 390 : 300;
-          if (mag > 0.05) {
-            u.x += (mx / Math.max(1, mag)) * steerSpd * dt;
-            u.y += (my / Math.max(1, mag)) * steerSpd * dt;
-            u.angle = Math.atan2(my, mx);
-          }
-          u.x = Math.max(100, Math.min(WORLD_SIZE - 100, u.x));
-          u.y = Math.max(100, Math.min(WORLD_SIZE - 100, u.y));
-
-          const fallRate = gameState === 'skydive' ? 240 : 125;
-          playerAltitude = Math.max(0, playerAltitude - fallRate * dt);
+          const spd = gameState === 'skydive' ? 390 : 300;
+          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * spd * dt; u.y += (my / Math.max(1, mag)) * spd * dt; u.angle = Math.atan2(my, mx); }
+          u.x = Math.max(80, Math.min(WORLD_SIZE - 80, u.x));
+          u.y = Math.max(80, Math.min(WORLD_SIZE - 80, u.y));
+          playerAltitude = Math.max(0, playerAltitude - (gameState === 'skydive' ? 240 : 125) * dt);
           u.altitude = playerAltitude;
-
-          if (gameState === 'skydive' && playerAltitude <= 320) {
-            deployGlider();
-          }
-
+          if (gameState === 'skydive' && playerAltitude <= 320) deployGlider();
           document.getElementById('altitudeBar').style.height = `${(playerAltitude / 1000) * 100}%`;
           document.getElementById('altitudeText').textContent = `${Math.ceil(playerAltitude)}m`;
-          document.getElementById('gliderHint').innerHTML = gameState === 'glider' ? 'PLANEADOR<br/>ACTIVO' : 'ESPACIO<br/>PLANEADOR';
-
           if (playerAltitude <= 0) {
-            gameState = 'playing';
-            u.isGliding = false;
-            targetZoom = 1;
+            gameState = 'playing'; u.isGliding = false; targetZoom = 1;
             document.getElementById('altitudeMeter').classList.add('hidden');
             spawnBricksBurst(u.x, u.y, '#facc15', 14);
             showToast('⚔️ ¡Aterrizaste! Eliminá al equipo enemigo.');
@@ -552,277 +774,290 @@
           continue;
         }
 
-        // Lava damage
-        if (isInLava(u.x, u.y)) {
-// ... existing code ...
-      // Camera follows ship in bus mode, or player otherwise
+        if (isInLava(u.x, u.y)) damageUnit(u, 22 * dt, null);
+
+        if (u.isPlayer && gameState === 'playing') {
+          let mx = 0, my = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+          if (touchMove.active) { mx = touchMove.dx; my = touchMove.dy; }
+          const mag = Math.hypot(mx, my);
+          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * 255 * dt; u.y += (my / Math.max(1, mag)) * 255 * dt; }
+          u.x = Math.max(30, Math.min(WORLD_SIZE - 30, u.x));
+          u.y = Math.max(30, Math.min(WORLD_SIZE - 30, u.y));
+          if (!touchMove.active) u.angle = Math.atan2((mouse.y - canvas.height / 2) / cameraZoom + camera.y - u.y, (mouse.x - canvas.width / 2) / cameraZoom + camera.x - u.x);
+          else if (mag > 0.1) u.angle = Math.atan2(my, mx);
+          if (mouse.down || keys['Space'] || touchFiring) fireWeapon(u);
+          for (const c of chests) {
+            if (!c.opened && Math.hypot(c.x - u.x, c.y - u.y) < 42) {
+              c.opened = true; u.hp = Math.min(u.maxHp, u.hp + 45); u.shield = Math.min(100, u.shield + 40); u.bricks += 40;
+              playSound('chest'); spawnBricksBurst(c.x, c.y, '#facc15', 12); showToast('📦 ¡Cofre abierto! +HP +Escudo +Bloques');
+            }
+          }
+        } else if (!u.isPlayer) {
+          let target = null, bestD = 9999;
+          for (const o of units) {
+            if (o.hp <= 0 || o.team === u.team || o.inBus || o.altitude > 0) continue;
+            const d = Math.hypot(o.x - u.x, o.y - u.y);
+            if (d < bestD) { bestD = d; target = o; }
+          }
+          if (target) {
+            const ang = Math.atan2(target.y - u.y, target.x - u.x);
+            u.angle = ang;
+            const wantDist = u.weapon.type === 'melee' ? 50 : 260;
+            if (bestD > wantDist) { u.x += Math.cos(ang) * 145 * dt; u.y += Math.sin(ang) * 145 * dt; }
+            else { u.x += Math.cos(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; u.y += Math.sin(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; }
+            if (bestD < (u.weapon.type === 'melee' ? 85 : 520)) fireWeapon(u);
+          }
+          u.x = Math.max(30, Math.min(WORLD_SIZE - 30, u.x));
+          u.y = Math.max(30, Math.min(WORLD_SIZE - 30, u.y));
+        }
+      }
+
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        let hit = false;
+        for (const o of obstacles) {
+          if (o.isBridge) continue;
+          if (p.x >= o.x && p.x <= o.x + o.w && p.y >= o.y && p.y <= o.y + o.h) {
+            hit = true;
+            if (o.isWall) { o.hp -= p.dmg; if (o.hp <= 0) obstacles.splice(obstacles.indexOf(o), 1); }
+            break;
+          }
+        }
+        if (!hit) {
+          for (const u of units) {
+            if (u.hp <= 0 || u.team === p.team || u.inBus || u.altitude > 0) continue;
+            if (Math.hypot(u.x - p.x, u.y - p.y) < u.radius + 5) { damageUnit(u, p.dmg, p.owner); hit = true; break; }
+          }
+        }
+        if (hit || p.life <= 0) projectiles.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
       if (gameState === 'bus') {
         camera.x += (transportShip.x - camera.x) * Math.min(1, 6 * dt);
         camera.y += (transportShip.y - camera.y) * Math.min(1, 6 * dt);
       } else if (player && player.hp > 0) {
         camera.x += (player.x - camera.x) * Math.min(1, 8 * dt);
         camera.y += (player.y - camera.y) * Math.min(1, 8 * dt);
-      } else if (units.length > 0) {
-        camera.x += (units[0].x - camera.x) * Math.min(1, 4 * dt);
-        camera.y += (units[0].y - camera.y) * Math.min(1, 4 * dt);
       }
-// ... existing code ...
+
+      document.getElementById('hudRebelCount').textContent = rebelAlive;
+      document.getElementById('hudEmpireCount').textContent = empireAlive;
+      if (player) {
+        document.getElementById('hudPlayerName').textContent = player.name;
+        document.getElementById('hudKills').textContent = `Elim: ${player.kills}`;
+        document.getElementById('hudHpBar').style.width = `${(player.hp / player.maxHp) * 100}%`;
+        document.getElementById('hudShieldBar').style.width = `${player.shield}%`;
+        document.getElementById('hudHpText').textContent = `HP ${Math.ceil(player.hp)}/${player.maxHp}`;
+        document.getElementById('hudBricks').textContent = `🧱 ${player.bricks}`;
+      }
+
+      if (gameState === 'playing' && (rebelAlive === 0 || empireAlive === 0)) {
+        gameState = 'ended';
+        const won = (selectedTeam === 'rebel' && empireAlive === 0) || (selectedTeam === 'empire' && rebelAlive === 0);
+        document.getElementById('endTitle').textContent = won ? '¡VICTORIA GALÁCTICA!' : 'DERROTA';
+        document.getElementById('endSubtitle').textContent = won ? 'Tu equipo eliminó a todos los enemigos.' : 'El equipo enemigo ganó la batalla.';
+        document.getElementById('endKills').textContent = player ? player.kills : 0;
+        document.getElementById('endLevel').textContent = playerLevel;
+        document.getElementById('endOverlay').classList.remove('hidden');
+      }
+    }
+
     function renderLobby() {
-      const m = MAPS[selectedMap];
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      if (selectedMap === 'tatooine') {
-        grad.addColorStop(0, '#0f172a');
-        grad.addColorStop(0.55, '#92400e');
-        grad.addColorStop(1, '#d97706');
-      } else if (selectedMap === 'hoth') {
-        grad.addColorStop(0, '#0c4a6e');
-        grad.addColorStop(0.55, '#0284c7');
-        grad.addColorStop(1, '#e0f2fe');
-      } else if (selectedMap === 'endor') {
-        grad.addColorStop(0, '#052e16');
-        grad.addColorStop(0.55, '#166534');
-        grad.addColorStop(1, '#4ade80');
-      } else {
-        grad.addColorStop(0, '#180c0c');
-        grad.addColorStop(0.55, '#7f1d1d');
-        grad.addColorStop(1, '#ea580c');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      if (selectedMap === 'tatooine') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#92400e'); grad.addColorStop(1, '#d97706'); }
+      else if (selectedMap === 'hoth') { grad.addColorStop(0, '#0c4a6e'); grad.addColorStop(0.55, '#0284c7'); grad.addColorStop(1, '#e0f2fe'); }
+      else if (selectedMap === 'endor') { grad.addColorStop(0, '#052e16'); grad.addColorStop(0.55, '#166534'); grad.addColorStop(1, '#4ade80'); }
+      else { grad.addColorStop(0, '#180c0c'); grad.addColorStop(0.55, '#7f1d1d'); grad.addColorStop(1, '#ea580c'); }
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-      // Subtle animated stars / embers
       ctx.fillStyle = selectedMap === 'mustafar' ? 'rgba(253,186,116,0.5)' : 'rgba(255,255,255,0.4)';
-      for (let i = 0; i < 42; i++) {
-        const sx = ((i * 197 + lobbyTime * (selectedMap === 'mustafar' ? 28 : 8)) % w);
-        const sy = ((i * 131 + (selectedMap === 'mustafar' ? -lobbyTime * 35 : 0)) % (h * 0.72) + h * 0.72) % (h * 0.72);
-        ctx.beginPath();
-        ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2);
-        ctx.fill();
+      for (let i = 0; i < 40; i++) {
+        const sx = (i * 197 + lobbyTime * 10) % w;
+        const sy = (i * 131) % (h * 0.72);
+        ctx.beginPath(); ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Glowing platform centerpiece
-      const cx = w * 0.5;
-      const cy = h * 0.62;
-      const glow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 150);
-      glow.addColorStop(0, selectedTeam === 'rebel' ? 'rgba(56,189,248,0.55)' : 'rgba(244,63,94,0.55)');
-      glow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 155, 58, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const cx = w * 0.5, cy = h * 0.62;
+      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(cx, cy, 110, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 110, 34, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Big showcased LEGO Minifigure
       const charDef = CHARACTERS[selectedTeam].find(c => c.id === selectedCharId) || CHARACTERS[selectedTeam][0];
       const weaponDef = WEAPONS.find(x => x.id === selectedWeaponId) || WEAPONS[0];
       const bob = Math.sin(lobbyTime * 3) * 4;
-
-      ctx.save();
-      ctx.translate(cx, cy - 58 + bob);
-      // Legs
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-26, 22, 22, 34);
-      ctx.fillRect(4, 22, 22, 34);
-      // Torso
-      ctx.fillStyle = charDef.body;
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 3;
-      ctx.fillRect(-30, -28, 60, 52);
-      ctx.strokeRect(-30, -28, 60, 52);
-      // Arms
-      ctx.fillStyle = charDef.body;
-      ctx.fillRect(-46, -24, 16, 40);
-      ctx.fillRect(30, -24, 16, 40);
-      // Hands
+      ctx.save(); ctx.translate(cx, cy - 58 + bob);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-26, 22, 22, 34); ctx.fillRect(4, 22, 22, 34);
+      ctx.fillStyle = charDef.body; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.fillRect(-30, -28, 60, 52); ctx.strokeRect(-30, -28, 60, 52);
+      ctx.fillRect(-46, -24, 16, 40); ctx.fillRect(30, -24, 16, 40);
       ctx.fillStyle = '#facc15';
       ctx.beginPath(); ctx.arc(-38, 18, 9, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(38, 18, 9, 0, Math.PI * 2); ctx.fill();
-      // Equipped weapon in right hand
       if (weaponDef.type === 'melee') {
-        ctx.strokeStyle = weaponDef.color || '#38bdf8';
-        ctx.lineWidth = 9;
+        ctx.strokeStyle = weaponDef.color; ctx.lineWidth = 9;
         ctx.beginPath(); ctx.moveTo(42, 10); ctx.lineTo(100, -45); ctx.stroke();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(42, 10); ctx.lineTo(100, -45); ctx.stroke();
       } else {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(36, 6, 44, 12);
-        ctx.fillStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e';
-        ctx.fillRect(74, 8, 8, 8);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(36, 6, 44, 12);
+        ctx.fillStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e'; ctx.fillRect(74, 8, 8, 8);
       }
-      // Head
-      ctx.fillStyle = charDef.head;
-      ctx.fillRect(-20, -68, 40, 38);
-      ctx.strokeRect(-20, -68, 40, 38);
-      // Eyes & smile
+      ctx.fillStyle = charDef.head; ctx.fillRect(-20, -68, 40, 38); ctx.strokeRect(-20, -68, 40, 38);
       ctx.fillStyle = '#0f172a';
       ctx.beginPath(); ctx.arc(-7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(0, -44, 7, 0.2, Math.PI - 0.2); ctx.stroke();
-      // Helmet / hair
-      if (charDef.helmet) {
-        ctx.fillStyle = charDef.helmet;
-        ctx.fillRect(-23, -76, 46, 16);
-        ctx.strokeRect(-23, -76, 46, 16);
-      }
-      // Character name tag
-      ctx.font = 'bold 16px Orbitron, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#fef08a';
+      if (charDef.helmet) { ctx.fillStyle = charDef.helmet; ctx.fillRect(-23, -76, 46, 16); ctx.strokeRect(-23, -76, 46, 16); }
+      ctx.font = 'bold 16px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef08a';
       ctx.fillText(charDef.name.toUpperCase(), 0, -92);
       ctx.restore();
     }
 
     function render() {
-      if (gameState === 'menu') {
-        renderLobby();
-        return;
-      }
-
+      if (gameState === 'menu') { renderLobby(); return; }
       const m = MAPS[selectedMap];
-      ctx.fillStyle = m.ground;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = m.ground; ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.save();
       ctx.translate(canvas.width / 2, canvas.height / 2);
       ctx.scale(cameraZoom, cameraZoom);
       ctx.translate(-camera.x, -camera.y);
-// ... existing code ...
-      // Units (LEGO Minifigures)
-      units.forEach(u => {
-        if (u.inBus) return;
-        const altScale = u.altitude > 0 ? 1 + (u.altitude / 1000) * 0.65 : 1;
 
-        // Ground shadow when skydiving / gliding
+      for (const l of lavaRivers) { ctx.fillStyle = '#ea580c'; ctx.fillRect(l.x, l.y, l.w, l.h); }
+      for (const o of obstacles) {
+        ctx.fillStyle = o.color; ctx.fillRect(o.x, o.y, o.w, o.h);
+        if (o.isWall) { ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
+      }
+      for (const c of chests) {
+        if (c.opened) continue;
+        ctx.fillStyle = '#facc15'; ctx.fillRect(c.x - 14, c.y - 10, 28, 20);
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.strokeRect(c.x - 14, c.y - 10, 28, 20);
+      }
+      for (const pt of particles) { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); }
+      for (const p of projectiles) {
+        ctx.strokeStyle = p.color; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke();
+      }
+
+      for (const u of units) {
+        if (u.hp <= 0 || u.inBus) continue;
+        const sc = u.altitude > 0 ? 1 + (u.altitude / 1000) * 0.65 : 1;
         if (u.altitude > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.32)';
-          ctx.beginPath();
-          ctx.ellipse(u.x, u.y + 12, Math.max(8, 22 - u.altitude * 0.012), Math.max(5, 12 - u.altitude * 0.006), 0, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = 'rgba(0,0,0,0.3)';
+          ctx.beginPath(); ctx.ellipse(u.x, u.y + 12, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
         }
-
         ctx.save();
         ctx.translate(u.x, u.y - (u.altitude > 0 ? u.altitude * 0.06 : 0));
-        ctx.scale(altScale, altScale);
-
-        // Glider wings
+        ctx.scale(sc, sc);
         if (u.isGliding && u.altitude > 0) {
           ctx.fillStyle = u.team === 'rebel' ? '#0284c7' : '#991b1b';
-          ctx.strokeStyle = '#f8fafc';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, -18);
-          ctx.lineTo(-34, 8);
-          ctx.lineTo(0, 2);
-          ctx.lineTo(34, 8);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-34, 8); ctx.lineTo(0, 2); ctx.lineTo(34, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-
-        // Team ring indicator
-// ... existing code ...
-      // World border
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
-
-      // Dashed Transport Ship flight path
-      if (transportShip.progress < 1) {
-        ctx.save();
-        ctx.setLineDash([22, 16]);
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(transportShip.startX, transportShip.startY);
-        ctx.lineTo(transportShip.endX, transportShip.endY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // LEGO Transport Ship (Millennium Falcon inspired)
-        ctx.translate(transportShip.x, transportShip.y);
-        ctx.rotate(transportShip.angle);
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.beginPath(); ctx.ellipse(-18, 42, 62, 42, 0, 0, Math.PI * 2); ctx.fill();
-        // Blue engine glow
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(-68, -22, 18, 44);
-        // Hull
-        ctx.fillStyle = '#cbd5e1';
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        // Front mandibles
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(28, -26, 44, 18); ctx.strokeRect(28, -26, 44, 18);
-        ctx.fillRect(28, 8, 44, 18); ctx.strokeRect(28, 8, 44, 18);
-        // Cockpit
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath(); ctx.arc(22, -40, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
+        ctx.lineWidth = u.isPlayer ? 3.5 : 2;
+        ctx.beginPath(); ctx.arc(0, 0, u.radius + 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = u.charDef.body;
+        ctx.beginPath(); ctx.arc(0, 0, u.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = u.charDef.head;
+        ctx.beginPath(); ctx.arc(0, -2, u.radius * 0.55, 0, Math.PI * 2); ctx.fill();
+        if (u.swingTimer > 0) {
+          ctx.strokeStyle = u.weapon.color; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(u.angle) * u.weapon.range, Math.sin(u.angle) * u.weapon.range); ctx.stroke();
+        }
         ctx.restore();
       }
 
+      if (transportShip.progress < 1) {
+        ctx.save();
+        ctx.setLineDash([22, 16]); ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(transportShip.startX, transportShip.startY); ctx.lineTo(transportShip.endX, transportShip.endY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.translate(transportShip.x, transportShip.y); ctx.rotate(transportShip.angle);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-68, -22, 18, 44);
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(28, -26, 44, 18); ctx.fillRect(28, 8, 44, 18);
+        ctx.restore();
+      }
       ctx.restore();
 
-      // Wind streaks screen overlay during drop
       if (gameState === 'skydive' || gameState === 'glider') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-        ctx.lineWidth = 2;
-        windStreaks.forEach(s => {
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(s.x, s.y + s.len);
-          ctx.stroke();
-        });
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
+        windStreaks.forEach(s => { ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y + s.len); ctx.stroke(); });
       }
 
-      // Minimap (top-right corner during gameplay)
-      if (gameState !== 'menu' && gameState !== 'ended') {
-        const mmSize = 116;
-        const mmX = canvas.width - mmSize - 12;
-        const mmY = 12;
-        const scale = mmSize / WORLD_SIZE;
-
-        ctx.save();
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.6)';
-        ctx.lineWidth = 2;
-        ctx.fillRect(mmX, mmY, mmSize, mmSize);
-        ctx.strokeRect(mmX, mmY, mmSize, mmSize);
-
-        // Flight path on minimap
-        if (transportShip.progress < 1) {
-          ctx.setLineDash([4, 3]);
-          ctx.strokeStyle = '#facc15';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(mmX + transportShip.startX * scale, mmY + transportShip.startY * scale);
-          ctx.lineTo(mmX + transportShip.endX * scale, mmY + transportShip.endY * scale);
-          ctx.stroke();
-          ctx.setLineDash([]);
+      // Minimap
+      if (gameState !== 'ended') {
+        const mm = 112, mx = canvas.width - mm - 12, my = 12, s = mm / WORLD_SIZE;
+        ctx.fillStyle = 'rgba(2,6,23,0.8)'; ctx.strokeStyle = 'rgba(148,163,184,0.6)'; ctx.lineWidth = 2;
+        ctx.fillRect(mx, my, mm, mm); ctx.strokeRect(mx, my, mm, mm);
+        for (const u of units) {
+          if (u.hp <= 0 || u.inBus) continue;
+          ctx.fillStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
+          ctx.fillRect(mx + u.x * s - 1.5, my + u.y * s - 1.5, u.isPlayer ? 4 : 2.5, u.isPlayer ? 4 : 2.5);
         }
-// ... existing code ...
+      }
+    }
+
+    // Event Listeners
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'Space' && gameState === 'bus') {
-        e.preventDefault();
-        jumpFromShip();
-        return;
-      }
-      if (e.code === 'Space' && gameState === 'skydive') {
-        e.preventDefault();
-        deployGlider();
-        return;
-      }
-      if (gameState !== 'playing' || !player) return;
-// ... existing code ...
+      if (e.code === 'Space' && gameState === 'bus') { e.preventDefault(); jumpFromShip(); }
+      else if (e.code === 'Space' && gameState === 'skydive') { e.preventDefault(); deployGlider(); }
+      else if (e.code === 'KeyB' && gameState === 'playing') buildWall();
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
+    canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    canvas.addEventListener('mousedown', e => { if (e.button === 0) mouse.down = true; else if (e.button === 2) buildWall(); });
+    window.addEventListener('mouseup', () => { mouse.down = false; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Mobile Joystick
+    const jZone = document.getElementById('joystickZone');
+    const jKnob = document.getElementById('joystickKnob');
+    let jCenter = null;
+    jZone.addEventListener('touchstart', e => {
+      const r = jZone.getBoundingClientRect();
+      jCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      touchMove.active = true;
+    }, { passive: true });
+    jZone.addEventListener('touchmove', e => {
+      if (!jCenter) return;
+      const t = e.touches[0];
+      const dx = t.clientX - jCenter.x, dy = t.clientY - jCenter.y;
+      const dist = Math.min(40, Math.hypot(dx, dy));
+      const ang = Math.atan2(dy, dx);
+      touchMove.dx = (Math.cos(ang) * dist) / 40;
+      touchMove.dy = (Math.sin(ang) * dist) / 40;
+      jKnob.style.transform = `translate(calc(-50% + ${Math.cos(ang) * dist}px), calc(-50% + ${Math.sin(ang) * dist}px))`;
+    }, { passive: true });
+    jZone.addEventListener('touchend', () => {
+      touchMove.active = false; touchMove.dx = 0; touchMove.dy = 0;
+      jKnob.style.transform = 'translate(-50%, -50%)';
+    });
+
+    // Init
+    renderMenuSelectors();
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
