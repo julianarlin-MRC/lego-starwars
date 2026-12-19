@@ -1149,12 +1149,29 @@
           let mz = forwardZ * fwd + rightZ * right;
           const mag = Math.hypot(mx, mz);
           if (mag > 0.05) {
-            u.x += (mx / Math.max(1, mag)) * 22 * dt;
-            u.z += (mz / Math.max(1, mag)) * 22 * dt;
+            const normX = mx / Math.max(1, mag);
+            const normZ = mz / Math.max(1, mag);
+            u.x += normX * 22 * dt;
+            u.z += normZ * 22 * dt;
             u.isMoving = true;
+
+            // Hacer que el personaje mire hacia donde se mueve
+            const moveYaw = Math.atan2(normX, normZ);
+            u.yaw = moveYaw;
+
+            // Si no se está arrastrando el mouse manualmente ni usando Q/E,
+            // rotar suavemente la cámara para que la vista siga la dirección del movimiento
+            if (!isDraggingCam && !keys['KeyQ'] && !keys['KeyE']) {
+              const targetCamYaw = Math.atan2(-normX, -normZ);
+              let diff = targetCamYaw - camYaw;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              camYaw += diff * Math.min(1, 4.5 * dt);
+            }
+          } else if (isDraggingCam || keys['KeyQ'] || keys['KeyE']) {
+            u.yaw = camYaw + Math.PI;
           }
 
-          u.yaw = camYaw + Math.PI;
           u.x = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.x));
           u.z = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.z));
 
@@ -1255,7 +1272,7 @@
         }
       }
 
-      // Cámara 3D en tercera persona estilo Fortnite (detrás del hombro)
+      // Cámara 3D en tercera persona estilo Fortnite (detrás del hombro siguiendo al personaje)
       if (player && player.hp > 0) {
         const dist = 12.5;
         const height = 5.6 + camPitch * 8;
