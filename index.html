@@ -52,7 +52,7 @@
       </div>
 
       <div class="hidden md:flex items-center gap-2 bg-slate-900/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs font-bold text-emerald-300">
-        <span>50 VS 50 • SIN TORMENTA</span>
+        <span>100% LEGO • 50 VS 50 • SIN TORMENTA</span>
       </div>
     </div>
 
@@ -63,23 +63,23 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button id="btnTeamRebel" onclick="selectTeam('rebel')" class="btn-lego rounded-xl p-4 border-2 border-blue-400 bg-blue-600/40 text-left shadow-lg">
             <div class="font-sw font-black text-blue-200 text-base">ALIANZA REBELDE</div>
-            <div class="text-xs text-blue-100 mt-1">50 minifiguras • Equipo Azul</div>
-            <div class="text-xs text-slate-300 mt-1">Luke, Han Solo, Yoda, Stormtrooper rebelde</div>
+            <div class="text-xs text-blue-100 mt-1">50 minifiguras LEGO • Equipo Azul</div>
+            <div class="text-xs text-slate-300 mt-1">Luke, Han Solo, Yoda, Mandaloriano</div>
           </button>
           <button id="btnTeamEmpire" onclick="selectTeam('empire')" class="btn-lego rounded-xl p-4 border-2 border-slate-600 bg-red-950/30 text-left shadow-lg">
             <div class="font-sw font-black text-red-300 text-base">IMPERIO GALÁCTICO</div>
-            <div class="text-xs text-red-100 mt-1">50 minifiguras • Equipo Rojo</div>
+            <div class="text-xs text-red-100 mt-1">50 minifiguras LEGO • Equipo Rojo</div>
             <div class="text-xs text-slate-300 mt-1">Darth Vader, Darth Maul, Boba Fett, Trooper</div>
           </button>
         </div>
       </div>
 
       <div id="panelMap" class="hidden">
-        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🪐 Planeta de batalla</h2>
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🪐 Planeta de batalla (Bloques LEGO)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <button id="btnMapTatooine" onclick="selectMap('tatooine')" class="btn-lego rounded-xl p-3 border-2 border-yellow-400 ring-2 ring-yellow-400/50 bg-amber-900/50 text-left">
             <div class="font-sw text-xs font-black text-amber-200">Tatooine</div>
-            <div class="text-[11px] text-amber-100/80">Desierto y dunas</div>
+            <div class="text-[11px] text-amber-100/80">Desierto LEGO</div>
           </button>
           <button id="btnMapHoth" onclick="selectMap('hoth')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-sky-900/50 text-left">
             <div class="font-sw text-xs font-black text-sky-200">Hoth</div>
@@ -87,7 +87,7 @@
           </button>
           <button id="btnMapEndor" onclick="selectMap('endor')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-emerald-900/50 text-left">
             <div class="font-sw text-xs font-black text-emerald-200">Endor</div>
-            <div class="text-[11px] text-emerald-100/80">Bosque y búnker</div>
+            <div class="text-[11px] text-emerald-100/80">Bosque LEGO</div>
           </button>
           <button id="btnMapMustafar" onclick="selectMap('mustafar')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-red-950/60 text-left">
             <div class="font-sw text-xs font-black text-orange-300">Mustafar</div>
@@ -97,7 +97,7 @@
       </div>
 
       <div id="panelLocker" class="hidden">
-        <h2 class="font-sw text-lg font-black text-yellow-400 mb-2">🧱 Personaje y arma</h2>
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-2">🧱 Minifigura LEGO y arma</h2>
         <div class="text-xs text-slate-300 mb-3">Tu minifigura se actualiza en vivo en la plataforma.</div>
         <div id="charGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
         <div class="text-xs font-bold text-slate-300 mb-2">Arma equipada</div>
@@ -240,10 +240,10 @@
     const WORLD_SIZE = 2400;
 
     const MAPS = {
-      tatooine: { name: 'Tatooine', ground: '#d9a05b', rock: '#92400e', accent: '#f59e0b' },
-      hoth:     { name: 'Hoth',     ground: '#e2e8f0', rock: '#94a3b8', accent: '#38bdf8' },
-      endor:    { name: 'Endor',    ground: '#2f6f3e', rock: '#14532d', accent: '#4ade80' },
-      mustafar: { name: 'Mustafar', ground: '#3b1d1d', rock: '#1f1212', accent: '#f97316' }
+      tatooine: { name: 'Tatooine', ground: '#d9a05b', studLight: '#eab676', studDark: '#b88240', rock: '#92400e', accent: '#f59e0b' },
+      hoth:     { name: 'Hoth',     ground: '#dce7f3', studLight: '#f1f5f9', studDark: '#b6c7d9', rock: '#64748b', accent: '#38bdf8' },
+      endor:    { name: 'Endor',    ground: '#2f6f3e', studLight: '#3f8c51', studDark: '#22522d', rock: '#14532d', accent: '#4ade80' },
+      mustafar: { name: 'Mustafar', ground: '#3b1d1d', studLight: '#542a2a', studDark: '#261212', rock: '#1f1212', accent: '#f97316' }
     };
 
     const CHARACTERS = {
@@ -256,7 +256,7 @@
       empire: [
         { id: 'storm', name: 'Stormtrooper',  level: 1, body: '#f1f5f9', head: '#f8fafc', helmet: '#e2e8f0' },
         { id: 'maul',  name: 'Darth Maul',    level: 10, body: '#0f172a', head: '#dc2626', helmet: '#111827' },
-        { id: 'vader', name: 'Darth Vader',   level: 25, body: '#0f172a', head: '#1e293b', helmet: '#020617' },
+        { id: 'vader', name: 'Darth Vader',   level: 25, body: '#0f172a', head: '#1e293b', helmet: '#020617', panel: '#94a3b8', belt: '#334155', buckle: '#fef08a' },
         { id: 'boba',  name: 'Boba Fett',     level: 35, body: '#166534', head: '#14532d', helmet: '#15803d' }
       ]
     };
@@ -304,6 +304,179 @@
     const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
     const touchMove = { active: false, dx: 0, dy: 0 };
     let touchFiring = false;
+
+    // Helper: Draw a LEGO brick with technical panel lines, relief, and 3D studs
+    function drawLegoBrick(x, y, w, h, color, borderColor = 'rgba(0,0,0,0.45)') {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, w, h);
+
+      // Borde exterior
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      // Líneas de panel/textura (estilo estampado técnico)
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.lineWidth = 1.5;
+
+      // Marco interno simulando pegatina/impresión
+      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+
+      // Líneas divisorias centrales
+      ctx.beginPath();
+      ctx.moveTo(x + w / 2, y + 6);
+      ctx.lineTo(x + w / 2, y + h - 6);
+      ctx.moveTo(x + 6, y + h / 2);
+      ctx.lineTo(x + w - 6, y + h / 2);
+      ctx.stroke();
+
+      // Detalles de relieve brillante
+      ctx.fillStyle = 'rgba(255,255,255,0.15)';
+      ctx.fillRect(x + 3, y + 3, w - 6, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillRect(x + 3, y + h - 5, w - 6, 2);
+
+      // Studs superiores (pernos)
+      const step = 18;
+      for (let sx = x + 10; sx < x + w - 6; sx += step) {
+        for (let sy = y + 10; sy < y + h - 6; sy += step) {
+          ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          ctx.beginPath(); ctx.arc(sx + 1, sy + 1, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(sx, sy, 4.5, Math.PI, Math.PI * 1.9); ctx.stroke();
+        }
+      }
+    }
+
+    // Helper: Draw a full LEGO Minifigure with technical panel textures & Vader details
+    function drawLegoMinifig(u) {
+      const c = u.charDef;
+      const walk = (u.isMoving ? Math.sin(lobbyTime * 16 + u.phase) * 3 : 0);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 14, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Team ring indicator
+      ctx.strokeStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
+      ctx.lineWidth = u.isPlayer ? 3.5 : 2;
+      ctx.beginPath(); ctx.ellipse(0, 12, u.radius + 3, (u.radius + 3) * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+
+      // Legs
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-9, 3 + walk * 0.4, 8, 12);
+      ctx.fillRect(1, 3 - walk * 0.4, 8, 12);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(-9, 3 + walk * 0.4, 8, 12);
+      ctx.strokeRect(1, 3 - walk * 0.4, 8, 12);
+
+      // Torso con textura técnica
+      ctx.fillStyle = c.body;
+      ctx.beginPath();
+      ctx.moveTo(-10, -10);
+      ctx.lineTo(10, -10);
+      ctx.lineTo(12, 6);
+      ctx.lineTo(-12, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Marco técnico interno y líneas (para todos los personajes)
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-7, -7, 14, 11);
+      ctx.beginPath();
+      ctx.moveTo(0, -7);
+      ctx.lineTo(0, 4);
+      ctx.moveTo(-7, -2);
+      ctx.lineTo(7, -2);
+      ctx.stroke();
+
+      // Brillitos de relieve en el torso
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.fillRect(-8, -8, 16, 2);
+
+      // Detalles específicos de Darth Vader (Torso)
+      if (c.id === 'vader') {
+        ctx.fillStyle = c.panel || '#94a3b8';
+        ctx.fillRect(-4, -6, 8, 10);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-3, -4, 2, 6); ctx.fillRect(1, -4, 2, 6);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-1, 2, 2, 2);
+      }
+
+      // Arms
+      ctx.fillStyle = c.body;
+      ctx.fillRect(-15, -9, 5, 13); ctx.strokeRect(-15, -9, 5, 13);
+      ctx.fillRect(10, -9, 5, 13); ctx.strokeRect(10, -9, 5, 13);
+
+      // Yellow LEGO C-hands
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(-12.5, 5, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12.5, 5, 3.2, 0, Math.PI * 2); ctx.fill();
+
+      // Cinturón detallado de Vader
+      if (c.id === 'vader') {
+        ctx.fillStyle = c.belt || '#334155';
+        ctx.fillRect(-11, 4, 22, 3);
+        ctx.fillStyle = c.buckle || '#fef08a';
+        ctx.fillRect(-2.5, 5, 5, 1);
+      }
+
+      // Equipped Weapon oriented toward aim angle
+      ctx.save();
+      ctx.rotate(u.angle);
+      if (u.weapon.type === 'melee') {
+        const swing = u.swingTimer > 0 ? Math.sin(u.swingTimer * 25) * 0.9 : 0;
+        ctx.rotate(swing);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(10, -2.5, 8, 5);
+        ctx.strokeStyle = u.weapon.color; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(u.swingTimer > 0 ? u.weapon.range : 44, 0); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(u.swingTimer > 0 ? u.weapon.range : 44, 0); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(10, -3, 18, 6);
+        ctx.fillStyle = u.weapon.color;
+        ctx.fillRect(25, -2.5, 4, 5);
+      }
+      ctx.restore();
+
+      // LEGO Head
+      ctx.fillStyle = c.head;
+      ctx.fillRect(-8.5, -24, 17, 14);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(-8.5, -24, 17, 14);
+
+      // Eyes (if no full Vader mask)
+      if (c.id !== 'vader') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-3.5, -18, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(3.5, -18, 1.6, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Helmet / Hair / Top Stud
+      if (c.helmet) {
+        ctx.fillStyle = c.helmet;
+        ctx.fillRect(-10, -28, 20, 7); ctx.strokeRect(-10, -28, 20, 7);
+        if (c.id === 'vader') {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(-6, -22, 12, 5);
+          ctx.beginPath(); ctx.moveTo(-6, -17); ctx.lineTo(0, -14); ctx.lineTo(6, -17); ctx.closePath(); ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = c.head;
+        ctx.fillRect(-4, -27, 8, 3);
+        ctx.strokeRect(-4, -27, 8, 3);
+      }
+    }
 
     // Audio
     let audioCtx = null;
@@ -476,7 +649,6 @@
       const m = MAPS[selectedMap];
       if (selectedMap === 'mustafar') {
         lavaRivers.push({ x: WORLD_SIZE * 0.44, y: 0, w: 150, h: WORLD_SIZE });
-        // Safe bridges
         for (let i = 1; i <= 4; i++) {
           obstacles.push({ x: WORLD_SIZE * 0.44 - 20, y: i * 480, w: 190, h: 90, isBridge: true, color: '#64748b' });
         }
@@ -485,8 +657,8 @@
         obstacles.push({
           x: 160 + Math.random() * (WORLD_SIZE - 320),
           y: 160 + Math.random() * (WORLD_SIZE - 320),
-          w: 50 + Math.random() * 60,
-          h: 50 + Math.random() * 60,
+          w: 54 + Math.random() * 54,
+          h: 36 + Math.random() * 36,
           color: m.rock,
           isWall: false
         });
@@ -523,6 +695,7 @@
         bricks: isPlayer ? 60 : 0,
         weapon: weaponDef,
         cooldown: 0, swingTimer: 0, kills: 0, charDef,
+        phase: Math.random() * Math.PI * 2, isMoving: false,
         aiTimer: Math.random() * 1.5, strafeDir: Math.random() > 0.5 ? 1 : -1,
         inBus: true, altitude: 1000, isGliding: false,
         jumpAt: 0.1 + Math.random() * 0.8
@@ -613,17 +786,17 @@
     function buildWall() {
       if (gameState !== 'playing' || !player || player.hp <= 0 || player.bricks < 10) return;
       player.bricks -= 10;
-      const wx = player.x + Math.cos(player.angle) * 52 - 22;
-      const wy = player.y + Math.sin(player.angle) * 52 - 12;
-      obstacles.push({ x: wx, y: wy, w: 44, h: 24, color: '#facc15', isWall: true, hp: 100 });
-      spawnBricksBurst(wx + 22, wy + 12, '#facc15', 8);
+      const wx = player.x + Math.cos(player.angle) * 52 - 27;
+      const wy = player.y + Math.sin(player.angle) * 52 - 14;
+      obstacles.push({ x: wx, y: wy, w: 54, h: 28, color: '#facc15', isWall: true, hp: 100 });
+      spawnBricksBurst(wx + 27, wy + 14, '#facc15', 8);
     }
 
     function spawnBricksBurst(x, y, color, count) {
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = 40 + Math.random() * 140;
-        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.3, color, size: 4 + Math.random() * 4 });
+        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.3, color, size: 5 + Math.random() * 5 });
       }
     }
 
@@ -697,12 +870,12 @@
 
     // Update Loop
     function update(dt) {
+      lobbyTime += dt;
       if (toastTimer > 0) {
         toastTimer -= dt;
         if (toastTimer <= 0) document.getElementById('toastMsg').classList.add('hidden');
       }
-      if (gameState === 'menu') { lobbyTime += dt; return; }
-      if (gameState === 'ended') return;
+      if (gameState === 'menu' || gameState === 'ended') return;
 
       cameraZoom += (targetZoom - cameraZoom) * Math.min(1, 3.8 * dt);
 
@@ -736,6 +909,7 @@
       for (const u of units) {
         if (u.hp <= 0) continue;
         if (u.team === 'rebel') rebelAlive++; else empireAlive++;
+        u.isMoving = false;
 
         if (u.inBus) { u.x = transportShip.x; u.y = transportShip.y; continue; }
         if (!u.isPlayer && u.altitude > 0) {
@@ -784,7 +958,7 @@
           if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
           if (touchMove.active) { mx = touchMove.dx; my = touchMove.dy; }
           const mag = Math.hypot(mx, my);
-          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * 255 * dt; u.y += (my / Math.max(1, mag)) * 255 * dt; }
+          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * 255 * dt; u.y += (my / Math.max(1, mag)) * 255 * dt; u.isMoving = true; }
           u.x = Math.max(30, Math.min(WORLD_SIZE - 30, u.x));
           u.y = Math.max(30, Math.min(WORLD_SIZE - 30, u.y));
           if (!touchMove.active) u.angle = Math.atan2((mouse.y - canvas.height / 2) / cameraZoom + camera.y - u.y, (mouse.x - canvas.width / 2) / cameraZoom + camera.x - u.x);
@@ -793,7 +967,7 @@
           for (const c of chests) {
             if (!c.opened && Math.hypot(c.x - u.x, c.y - u.y) < 42) {
               c.opened = true; u.hp = Math.min(u.maxHp, u.hp + 45); u.shield = Math.min(100, u.shield + 40); u.bricks += 40;
-              playSound('chest'); spawnBricksBurst(c.x, c.y, '#facc15', 12); showToast('📦 ¡Cofre abierto! +HP +Escudo +Bloques');
+              playSound('chest'); spawnBricksBurst(c.x, c.y, '#facc15', 12); showToast('📦 ¡Cofre LEGO abierto! +HP +Escudo +Bloques');
             }
           }
         } else if (!u.isPlayer) {
@@ -805,7 +979,7 @@
           }
           if (target) {
             const ang = Math.atan2(target.y - u.y, target.x - u.x);
-            u.angle = ang;
+            u.angle = ang; u.isMoving = true;
             const wantDist = u.weapon.type === 'melee' ? 50 : 260;
             if (bestD > wantDist) { u.x += Math.cos(ang) * 145 * dt; u.y += Math.sin(ang) * 145 * dt; }
             else { u.x += Math.cos(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; u.y += Math.sin(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; }
@@ -914,9 +1088,11 @@
         ctx.fillStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e'; ctx.fillRect(74, 8, 8, 8);
       }
       ctx.fillStyle = charDef.head; ctx.fillRect(-20, -68, 40, 38); ctx.strokeRect(-20, -68, 40, 38);
-      ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.arc(-7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
+      if (charDef.id !== 'vader') {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, -50, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
       if (charDef.helmet) { ctx.fillStyle = charDef.helmet; ctx.fillRect(-23, -76, 46, 16); ctx.strokeRect(-23, -76, 46, 16); }
       ctx.font = 'bold 16px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef08a';
       ctx.fillText(charDef.name.toUpperCase(), 0, -92);
@@ -933,51 +1109,77 @@
       ctx.scale(cameraZoom, cameraZoom);
       ctx.translate(-camera.x, -camera.y);
 
-      for (const l of lavaRivers) { ctx.fillStyle = '#ea580c'; ctx.fillRect(l.x, l.y, l.w, l.h); }
-      for (const o of obstacles) {
-        ctx.fillStyle = o.color; ctx.fillRect(o.x, o.y, o.w, o.h);
-        if (o.isWall) { ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.strokeRect(o.x, o.y, o.w, o.h); }
+      // LEGO Baseplate Studs across the visible ground
+      const studStep = 48;
+      const viewW = canvas.width / cameraZoom;
+      const viewH = canvas.height / cameraZoom;
+      const startX = Math.max(0, Math.floor((camera.x - viewW / 2) / studStep) * studStep);
+      const endX = Math.min(WORLD_SIZE, camera.x + viewW / 2 + studStep);
+      const startY = Math.max(0, Math.floor((camera.y - viewH / 2) / studStep) * studStep);
+      const endY = Math.min(WORLD_SIZE, camera.y + viewH / 2 + studStep);
+
+      for (let gx = startX; gx < endX; gx += studStep) {
+        for (let gy = startY; gy < endY; gy += studStep) {
+          ctx.fillStyle = m.studDark;
+          ctx.beginPath(); ctx.arc(gx + 2, gy + 2, 10, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = m.studLight;
+          ctx.beginPath(); ctx.arc(gx, gy, 10, 0, Math.PI * 2); ctx.fill();
+        }
       }
+
+      // Lava rivers
+      for (const l of lavaRivers) {
+        ctx.fillStyle = '#ea580c'; ctx.fillRect(l.x, l.y, l.w, l.h);
+        ctx.fillStyle = '#facc15';
+        for (let ly = 0; ly < l.h; ly += 80) {
+          ctx.fillRect(l.x + 25, (ly + lobbyTime * 40) % l.h, l.w - 50, 12);
+        }
+      }
+
+      // LEGO Bricks Obstacles, Walls & Bridges
+      for (const o of obstacles) {
+        drawLegoBrick(o.x, o.y, o.w, o.h, o.color, o.isWall ? '#92400e' : 'rgba(0,0,0,0.45)');
+      }
+
+      // LEGO Loot Chests
       for (const c of chests) {
         if (c.opened) continue;
-        ctx.fillStyle = '#facc15'; ctx.fillRect(c.x - 14, c.y - 10, 28, 20);
-        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.strokeRect(c.x - 14, c.y - 10, 28, 20);
+        drawLegoBrick(c.x - 18, c.y - 12, 36, 24, '#facc15', '#92400e');
+        ctx.fillStyle = '#b45309'; ctx.fillRect(c.x - 4, c.y - 3, 8, 6);
       }
-      for (const pt of particles) { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); }
+
+      // LEGO Brick Debris Particles
+      for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pt.x, pt.y, pt.size, pt.size);
+      }
+
+      // Projectiles
       for (const p of projectiles) {
         ctx.strokeStyle = p.color; ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke();
       }
 
+      // Units (Full LEGO Minifigures!)
       for (const u of units) {
         if (u.hp <= 0 || u.inBus) continue;
         const sc = u.altitude > 0 ? 1 + (u.altitude / 1000) * 0.65 : 1;
-        if (u.altitude > 0) {
-          ctx.fillStyle = 'rgba(0,0,0,0.3)';
-          ctx.beginPath(); ctx.ellipse(u.x, u.y + 12, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
-        }
         ctx.save();
         ctx.translate(u.x, u.y - (u.altitude > 0 ? u.altitude * 0.06 : 0));
         ctx.scale(sc, sc);
         if (u.isGliding && u.altitude > 0) {
           ctx.fillStyle = u.team === 'rebel' ? '#0284c7' : '#991b1b';
           ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(-34, 8); ctx.lineTo(0, 2); ctx.lineTo(34, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(-34, -2); ctx.lineTo(0, -8); ctx.lineTo(34, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-        ctx.strokeStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
-        ctx.lineWidth = u.isPlayer ? 3.5 : 2;
-        ctx.beginPath(); ctx.arc(0, 0, u.radius + 4, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = u.charDef.body;
-        ctx.beginPath(); ctx.arc(0, 0, u.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = u.charDef.head;
-        ctx.beginPath(); ctx.arc(0, -2, u.radius * 0.55, 0, Math.PI * 2); ctx.fill();
-        if (u.swingTimer > 0) {
-          ctx.strokeStyle = u.weapon.color; ctx.lineWidth = 6;
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(u.angle) * u.weapon.range, Math.sin(u.angle) * u.weapon.range); ctx.stroke();
-        }
+        drawLegoMinifig(u);
         ctx.restore();
       }
 
+      // Transport Ship
       if (transportShip.progress < 1) {
         ctx.save();
         ctx.setLineDash([22, 16]); ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 5;
