@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEGO STAR WARS: GALACTIC BATTLE (50 vs 50)</title>
+  <title>LEGO STAR WARS: GALACTIC BATTLE 3D (50 vs 50)</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #020617; font-family: 'Inter', sans-serif; color: #f8fafc; }
     .font-sw { font-family: 'Orbitron', sans-serif; }
-    .sw-title { text-shadow: 0 4px 0 #b45309, 0 8px 24px rgba(250, 204, 21, 0.45); }
+    .sw-title { text-shadow: 0 4px 0 #b45309, 0 8px 24px rgba(250, 204, 21, 0.55); }
     .fortnite-play-btn {
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
       box-shadow: 0 6px 0 #92400e, 0 12px 30px rgba(250, 204, 21, 0.5);
@@ -21,11 +22,12 @@
     .btn-lego { transition: transform 0.08s ease, filter 0.15s ease; }
     .btn-lego:hover { filter: brightness(1.1); }
     .btn-lego:active { transform: scale(0.96); }
+    #gameContainer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
   </style>
 </head>
 <body>
-  <canvas id="gameCanvas"></canvas>
+  <div id="gameContainer"></div>
 
   <!-- LOBBY PRINCIPAL ESTILO FORTNITE -->
   <div id="menuOverlay" class="fixed inset-0 z-20 flex flex-col justify-between p-4 sm:p-6 pointer-events-none">
@@ -45,14 +47,14 @@
       </div>
 
       <div class="flex items-center gap-2 bg-slate-900/85 border border-slate-700 backdrop-blur rounded-2xl p-1.5 shadow-xl">
-        <button id="btnTabPlay" onclick="toggleLobbyPanel('none')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-yellow-400 text-slate-950">LOBBY</button>
-        <button id="btnTabTeam" onclick="toggleLobbyPanel('team')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🛡️ EQUIPO</button>
-        <button id="btnTabMap" onclick="toggleLobbyPanel('map')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🪐 PLANETA</button>
-        <button id="btnTabLocker" onclick="toggleLobbyPanel('locker')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200">🧱 TAQUILLA</button>
+        <button id="btnTabPlay" onclick="toggleLobbyPanel('none')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-yellow-400 text-slate-950 cursor-pointer">LOBBY</button>
+        <button id="btnTabTeam" onclick="toggleLobbyPanel('team')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200 cursor-pointer">🛡️ EQUIPO</button>
+        <button id="btnTabMap" onclick="toggleLobbyPanel('map')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200 cursor-pointer">🪐 PLANETA</button>
+        <button id="btnTabLocker" onclick="toggleLobbyPanel('locker')" class="px-3 py-1.5 rounded-xl text-xs font-sw font-bold bg-slate-800 text-slate-200 cursor-pointer">🧱 TAQUILLA</button>
       </div>
 
       <div class="hidden md:flex items-center gap-2 bg-slate-900/80 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs font-bold text-emerald-300">
-        <span>100% LEGO • 50 VS 50 • SIN TORMENTA</span>
+        <span>3D REAL • 100% LEGO • 50 VS 50</span>
       </div>
     </div>
 
@@ -61,35 +63,35 @@
       <div id="panelTeam" class="hidden">
         <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🛡️ Elegí tu equipo</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="btnTeamRebel" onclick="selectTeam('rebel')" class="btn-lego rounded-xl p-4 border-2 border-blue-400 bg-blue-600/40 text-left shadow-lg">
+          <button id="btnTeamRebel" onclick="selectTeam('rebel')" class="btn-lego rounded-xl p-4 border-2 border-blue-400 bg-blue-600/40 text-left shadow-lg cursor-pointer">
             <div class="font-sw font-black text-blue-200 text-base">ALIANZA REBELDE</div>
-            <div class="text-xs text-blue-100 mt-1">50 minifiguras LEGO • Equipo Azul</div>
+            <div class="text-xs text-blue-100 mt-1">50 minifiguras 3D • Equipo Azul</div>
             <div class="text-xs text-slate-300 mt-1">Luke, Han Solo, Yoda, Mandaloriano</div>
           </button>
-          <button id="btnTeamEmpire" onclick="selectTeam('empire')" class="btn-lego rounded-xl p-4 border-2 border-slate-600 bg-red-950/30 text-left shadow-lg">
+          <button id="btnTeamEmpire" onclick="selectTeam('empire')" class="btn-lego rounded-xl p-4 border-2 border-slate-600 bg-red-950/30 text-left shadow-lg cursor-pointer">
             <div class="font-sw font-black text-red-300 text-base">IMPERIO GALÁCTICO</div>
-            <div class="text-xs text-red-100 mt-1">50 minifiguras LEGO • Equipo Rojo</div>
+            <div class="text-xs text-red-100 mt-1">50 minifiguras 3D • Equipo Rojo</div>
             <div class="text-xs text-slate-300 mt-1">Darth Vader, Darth Maul, Boba Fett, Trooper</div>
           </button>
         </div>
       </div>
 
       <div id="panelMap" class="hidden">
-        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🪐 Planeta de batalla (Bloques LEGO)</h2>
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-3">🪐 Planeta de batalla (3D LEGO)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button id="btnMapTatooine" onclick="selectMap('tatooine')" class="btn-lego rounded-xl p-3 border-2 border-yellow-400 ring-2 ring-yellow-400/50 bg-amber-900/50 text-left">
+          <button id="btnMapTatooine" onclick="selectMap('tatooine')" class="btn-lego rounded-xl p-3 border-2 border-yellow-400 ring-2 ring-yellow-400/50 bg-amber-900/50 text-left cursor-pointer">
             <div class="font-sw text-xs font-black text-amber-200">Tatooine</div>
             <div class="text-[11px] text-amber-100/80">Desierto LEGO</div>
           </button>
-          <button id="btnMapHoth" onclick="selectMap('hoth')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-sky-900/50 text-left">
+          <button id="btnMapHoth" onclick="selectMap('hoth')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-sky-900/50 text-left cursor-pointer">
             <div class="font-sw text-xs font-black text-sky-200">Hoth</div>
             <div class="text-[11px] text-sky-100/80">Nieve y hielo</div>
           </button>
-          <button id="btnMapEndor" onclick="selectMap('endor')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-emerald-900/50 text-left">
+          <button id="btnMapEndor" onclick="selectMap('endor')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-emerald-900/50 text-left cursor-pointer">
             <div class="font-sw text-xs font-black text-emerald-200">Endor</div>
             <div class="text-[11px] text-emerald-100/80">Bosque LEGO</div>
           </button>
-          <button id="btnMapMustafar" onclick="selectMap('mustafar')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-red-950/60 text-left">
+          <button id="btnMapMustafar" onclick="selectMap('mustafar')" class="btn-lego rounded-xl p-3 border-2 border-slate-600 bg-red-950/60 text-left cursor-pointer">
             <div class="font-sw text-xs font-black text-orange-300">Mustafar</div>
             <div class="text-[11px] text-orange-200/80">Lava peligrosa</div>
           </button>
@@ -97,8 +99,8 @@
       </div>
 
       <div id="panelLocker" class="hidden">
-        <h2 class="font-sw text-lg font-black text-yellow-400 mb-2">🧱 Minifigura LEGO y arma</h2>
-        <div class="text-xs text-slate-300 mb-3">Tu minifigura se actualiza en vivo en la plataforma.</div>
+        <h2 class="font-sw text-lg font-black text-yellow-400 mb-2">🧱 Minifigura LEGO 3D y arma</h2>
+        <div class="text-xs text-slate-300 mb-3">Tu minifigura 3D gira en vivo en la plataforma del Lobby.</div>
         <div id="charGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4"></div>
         <div class="text-xs font-bold text-slate-300 mb-2">Arma equipada</div>
         <div id="weaponGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
@@ -108,7 +110,7 @@
     <!-- Bottom Bar -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pointer-events-auto">
       <div class="bg-slate-900/85 border border-slate-700 backdrop-blur rounded-2xl px-4 py-3 shadow-xl text-center sm:text-left">
-        <div class="font-sw text-lg sm:text-2xl font-black text-yellow-400 sw-title tracking-wider">LEGO STAR WARS: GALACTIC BATTLE</div>
+        <div class="font-sw text-lg sm:text-2xl font-black text-yellow-400 sw-title tracking-wider">LEGO STAR WARS 3D</div>
         <div class="text-xs sm:text-sm text-slate-300 mt-1">
           <span id="lobbySummaryTeam" class="font-bold text-blue-300">Alianza Rebelde</span> •
           <span id="lobbySummaryMap" class="font-bold text-amber-300">Tatooine</span> •
@@ -144,40 +146,32 @@
       <button onclick="toggleCreatorMenu()" class="bg-amber-500/90 hover:bg-amber-400 text-slate-950 font-sw font-black text-xs px-3 py-2 rounded-xl shadow-lg cursor-pointer">
         👑 CREADOR
       </button>
-      <div id="creatorMenu" class="hidden mt-2 w-52 bg-slate-900/95 border border-yellow-500/60 rounded-xl p-2.5 shadow-2xl space-y-1.5 text-xs">
-        <button onclick="creatorUnlockAllFn()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-yellow-300">🔓 Desbloquear todo (Nv 100)</button>
-        <button onclick="creatorHeal()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-emerald-300">❤️ Curar + Escudo + Bloques</button>
-        <button onclick="creatorToggleGod()" id="btnGodMode" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-cyan-300">🛡️ Modo Dios: OFF</button>
-        <button onclick="creatorSpawnSquad()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-blue-300">➕ +5 Refuerzos aliados</button>
-        <button onclick="returnToMenu()" class="w-full text-left bg-red-900/70 hover:bg-red-800 px-2.5 py-1.5 rounded-lg font-bold text-red-200">🏠 Volver al Lobby</button>
+      <div id="creatorMenu" class="hidden mt-2 w-56 bg-slate-900/95 border border-yellow-500/60 rounded-xl p-2.5 shadow-2xl space-y-1.5 text-xs">
+        <button onclick="creatorUnlockAllFn()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-yellow-300 cursor-pointer">🔓 Desbloquear todo (Nv 100)</button>
+        <button onclick="creatorHeal()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-emerald-300 cursor-pointer">❤️ Curar + Escudo + Bloques</button>
+        <button onclick="creatorToggleGod()" id="btnGodMode" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-cyan-300 cursor-pointer">🛡️ Modo Dios: OFF</button>
+        <button onclick="creatorSpawnSquad()" class="w-full text-left bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded-lg font-bold text-blue-300 cursor-pointer">➕ +5 Refuerzos aliados</button>
+        <button onclick="returnToMenu()" class="w-full text-left bg-red-900/70 hover:bg-red-800 px-2.5 py-1.5 rounded-lg font-bold text-red-200 cursor-pointer">🏠 Volver al Lobby</button>
       </div>
     </div>
 
-    <!-- Drop / Battle Bus Banner -->
-    <div id="dropOverlay" class="hidden absolute bottom-24 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-auto">
-      <div class="bg-slate-950/85 border border-yellow-400/70 px-5 py-2 rounded-xl font-sw text-xs sm:text-sm font-black text-yellow-300 text-center">
-        PRESIONÁ <span class="text-white">ESPACIO</span> O TOCÁ SALTAR PARA DESPLEGARTE
+    <!-- Crosshair -->
+    <div id="crosshair" class="hidden sm:flex fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 items-center justify-center pointer-events-none opacity-80">
+      <div class="w-6 h-6 border-2 border-yellow-300 rounded-full flex items-center justify-center">
+        <div class="w-1.5 h-1.5 bg-red-500 rounded-full"></div>
       </div>
-      <button onclick="jumpFromShip()" class="fortnite-play-btn font-sw font-black text-slate-950 px-8 py-3 rounded-2xl text-base cursor-pointer">
-        🚀 SALTAR
-      </button>
-    </div>
-
-    <!-- Altitude Meter -->
-    <div id="altitudeMeter" class="hidden absolute right-4 top-36 flex flex-col items-center gap-1 bg-slate-950/80 border border-slate-700 rounded-xl p-2">
-      <span class="font-sw text-[10px] text-slate-400">ALT</span>
-      <div class="w-3 h-28 bg-slate-800 rounded-full overflow-hidden flex flex-col justify-end">
-        <div id="altitudeBar" class="w-full bg-gradient-to-t from-emerald-400 to-cyan-400" style="height: 100%;"></div>
-      </div>
-      <span id="altitudeText" class="font-sw text-[11px] font-bold text-cyan-300">1000m</span>
-      <span id="gliderHint" class="text-[9px] font-bold text-yellow-300 text-center">ESPACIO<br>PLANEADOR</span>
     </div>
 
     <!-- Kill Feed -->
-    <div id="killFeed" class="hidden sm:flex flex-col items-end gap-1 absolute top-36 left-3 max-w-[220px]"></div>
+    <div id="killFeed" class="hidden sm:flex flex-col items-end gap-1 absolute top-20 right-3 max-w-[230px]"></div>
 
     <!-- Toast Message -->
     <div id="toastMsg" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-yellow-400/60 text-yellow-200 px-4 py-2 rounded-xl text-xs font-bold shadow-xl whitespace-nowrap"></div>
+
+    <!-- Controls Hint -->
+    <div class="hidden md:block absolute top-3 right-3 bg-slate-950/75 border border-slate-700 rounded-xl px-3 py-1.5 text-[10px] font-bold text-slate-300">
+      WASD: Mover • Q/E o Mouse: Cámara • Clic/Espacio: Disparar • B: Muro LEGO
+    </div>
 
     <!-- Bottom Player Stats -->
     <div class="absolute bottom-3 left-3 bg-slate-950/85 border border-slate-700 rounded-2xl p-3 w-52 sm:w-64 shadow-xl">
@@ -227,52 +221,46 @@
   </div>
 
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    const WORLD_SIZE = 2400;
+    // =========================================================
+    // CONFIGURACIÓN Y DATOS DEL JUEGO
+    // =========================================================
+    const WORLD_SIZE = 240; // En unidades 3D (equivale a 2400px del mundo anterior)
+    const HALF_WORLD = WORLD_SIZE / 2;
 
     const MAPS = {
-      tatooine: { name: 'Tatooine', ground: '#d9a05b', studLight: '#eab676', studDark: '#b88240', rock: '#92400e', accent: '#f59e0b' },
-      hoth:     { name: 'Hoth',     ground: '#dce7f3', studLight: '#f1f5f9', studDark: '#b6c7d9', rock: '#64748b', accent: '#38bdf8' },
-      endor:    { name: 'Endor',    ground: '#2f6f3e', studLight: '#3f8c51', studDark: '#22522d', rock: '#14532d', accent: '#4ade80' },
-      mustafar: { name: 'Mustafar', ground: '#3b1d1d', studLight: '#542a2a', studDark: '#261212', rock: '#1f1212', accent: '#f97316' }
+      tatooine: { name: 'Tatooine', ground: 0xd9a05b, stud: 0xeab676, rock: 0x92400e, sky: 0xf59e0b, fog: 0xd99b52, ambient: 0xfff3d6 },
+      hoth:     { name: 'Hoth',     ground: 0xdce7f3, stud: 0xf1f5f9, rock: 0x64748b, sky: 0x38bdf8, fog: 0xcce3f6, ambient: 0xe0f2fe },
+      endor:    { name: 'Endor',    ground: 0x2f6f3e, stud: 0x3f8c51, rock: 0x14532d, sky: 0x15803d, fog: 0x276236, ambient: 0xdcfce7 },
+      mustafar: { name: 'Mustafar', ground: 0x3b1d1d, stud: 0x542a2a, rock: 0x1f1212, sky: 0x7f1d1d, fog: 0x451a1a, ambient: 0xfed7aa }
     };
 
     const CHARACTERS = {
       rebel: [
-        { id: 'luke',  name: 'Luke Skywalker', level: 1,  body: '#f8fafc', pants: '#e2e8f0', head: '#facc15', hands: '#facc15', hair: '#eab308', belt: '#78350f' },
-        { id: 'han',   name: 'Han Solo',       level: 5,  body: '#f8fafc', pants: '#1e3a8a', head: '#facc15', hands: '#facc15', hair: '#78350f', belt: '#451a03' },
-        { id: 'yoda',  name: 'Yoda',           level: 15, body: '#a16207', pants: '#713f12', head: '#4ade80', hands: '#4ade80', hair: '',        belt: '#451a03' },
-        { id: 'mando', name: 'Mandaloriano',   level: 40, body: '#64748b', pants: '#475569', head: '#94a3b8', hands: '#334155', hair: '',        belt: '#78350f' }
+        { id: 'luke',  name: 'Luke Skywalker', level: 1,  body: 0xf8fafc, pants: 0xe2e8f0, head: 0xfacc15, hands: 0xfacc15, hair: 0xeab308, belt: 0x78350f },
+        { id: 'han',   name: 'Han Solo',       level: 5,  body: 0xf8fafc, pants: 0x1e3a8a, head: 0xfacc15, hands: 0xfacc15, hair: 0x78350f, belt: 0x451a03 },
+        { id: 'yoda',  name: 'Yoda',           level: 15, body: 0xa16207, pants: 0x713f12, head: 0x4ade80, hands: 0x4ade80, hair: null,     belt: 0x451a03 },
+        { id: 'mando', name: 'Mandaloriano',   level: 40, body: 0x64748b, pants: 0x475569, head: 0x94a3b8, hands: 0x334155, hair: null,     belt: 0x78350f }
       ],
       empire: [
-        { id: 'storm', name: 'Stormtrooper',   level: 1,  body: '#f8fafc', pants: '#f8fafc', head: '#f8fafc', hands: '#0f172a', hair: '',        belt: '#0f172a' },
-        { id: 'maul',  name: 'Darth Maul',     level: 10, body: '#0f172a', pants: '#0f172a', head: '#dc2626', hands: '#0f172a', hair: '',        belt: '#334155' },
-        { id: 'vader', name: 'Darth Vader',    level: 25, body: '#0f172a', pants: '#020617', head: '#020617', hands: '#0f172a', hair: '',        belt: '#334155' },
-        { id: 'boba',  name: 'Boba Fett',      level: 35, body: '#166534', pants: '#475569', head: '#15803d', hands: '#334155', hair: '',        belt: '#78350f' }
+        { id: 'storm', name: 'Stormtrooper',   level: 1,  body: 0xf8fafc, pants: 0xf8fafc, head: 0xf8fafc, hands: 0x0f172a, hair: null,     belt: 0x0f172a },
+        { id: 'maul',  name: 'Darth Maul',     level: 10, body: 0x0f172a, pants: 0x0f172a, head: 0xdc2626, hands: 0x0f172a, hair: null,     belt: 0x334155 },
+        { id: 'vader', name: 'Darth Vader',    level: 25, body: 0x0f172a, pants: 0x020617, head: 0x020617, hands: 0x0f172a, hair: null,     belt: 0x334155 },
+        { id: 'boba',  name: 'Boba Fett',      level: 35, body: 0x166534, pants: 0x475569, head: 0x15803d, hands: 0x334155, hair: null,     belt: 0x78350f }
       ]
     };
 
     const WEAPONS = [
-      { id: 'blaster', name: 'Bláster básico', level: 1,  type: 'ranged', dmg: 18, fireRate: 0.28, speed: 680, color: '#38bdf8' },
-      { id: 'dl44',    name: 'Pistola DL-44',  level: 2,  type: 'ranged', dmg: 24, fireRate: 0.25, speed: 740, color: '#facc15' },
-      { id: 'e11',     name: 'Rifle E-11',     level: 4,  type: 'ranged', dmg: 16, fireRate: 0.14, speed: 780, color: '#f43f5e' },
-      { id: 'wookiee', name: 'Arco Wookiee',   level: 7,  type: 'ranged', dmg: 38, fireRate: 0.55, speed: 820, color: '#a855f7' },
-      { id: 'sniper',  name: 'Francotirador',  level: 10, type: 'ranged', dmg: 55, fireRate: 0.85, speed: 1050, color: '#22d3ee' },
-      { id: 'saberB',  name: 'Sable Azul',     level: 15, type: 'melee',  dmg: 45, fireRate: 0.3,  range: 75, color: '#38bdf8' },
-      { id: 'saberR',  name: 'Sable Rojo',     level: 20, type: 'melee',  dmg: 50, fireRate: 0.3,  range: 75, color: '#ef4444' },
-      { id: 'saberD',  name: 'Sable Doble',    level: 30, type: 'melee',  dmg: 65, fireRate: 0.24, range: 92, color: '#a855f7' }
+      { id: 'blaster', name: 'Bláster básico', level: 1,  type: 'ranged', dmg: 18, fireRate: 0.28, speed: 95,  color: 0x38bdf8 },
+      { id: 'dl44',    name: 'Pistola DL-44',  level: 2,  type: 'ranged', dmg: 24, fireRate: 0.25, speed: 105, color: 0xfacc15 },
+      { id: 'e11',     name: 'Rifle E-11',     level: 4,  type: 'ranged', dmg: 16, fireRate: 0.14, speed: 112, color: 0xf43f5e },
+      { id: 'wookiee', name: 'Arco Wookiee',   level: 7,  type: 'ranged', dmg: 38, fireRate: 0.55, speed: 118, color: 0xa855f7 },
+      { id: 'sniper',  name: 'Francotirador',  level: 10, type: 'ranged', dmg: 55, fireRate: 0.85, speed: 150, color: 0x22d3ee },
+      { id: 'saberB',  name: 'Sable Azul',     level: 15, type: 'melee',  dmg: 45, fireRate: 0.30, range: 6.5, color: 0x38bdf8 },
+      { id: 'saberR',  name: 'Sable Rojo',     level: 20, type: 'melee',  dmg: 50, fireRate: 0.30, range: 6.5, color: 0xef4444 },
+      { id: 'saberD',  name: 'Sable Doble',    level: 30, type: 'melee',  dmg: 65, fireRate: 0.24, range: 8.0, color: 0xa855f7 }
     ];
 
-    // State
+    // Estado del juego
     let selectedTeam = 'rebel';
     let selectedMap = 'tatooine';
     let selectedCharId = 'luke';
@@ -281,256 +269,492 @@
     let playerXP = 0;
     let creatorUnlockedAll = false;
     let godMode = false;
+    let gameState = 'menu'; // menu | playing | ended
 
-    let gameState = 'menu';
     let units = [];
     let projectiles = [];
     let particles = [];
     let obstacles = [];
     let chests = [];
-    let lavaRivers = [];
-    let windStreaks = [];
+    let lavaMeshes = [];
     let player = null;
-    let camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 };
-    let cameraZoom = 1;
-    let targetZoom = 1;
-    let playerAltitude = 1000;
+
+    // Cámara 3D (rotación con mouse o Q/E)
+    let camYaw = 0;
+    let camPitch = 0.32;
     let lobbyTime = 0;
     let toastTimer = 0;
-    let transportShip = { startX: 160, startY: 500, endX: WORLD_SIZE - 160, endY: 1900, x: 160, y: 500, angle: 0, progress: 0, duration: 15 };
 
     // Input
     const keys = {};
-    const mouse = { x: canvas.width / 2, y: canvas.height / 2, down: false };
+    let mouseDown = false;
+    let isDraggingCam = false;
+    let lastMouseX = 0, lastMouseY = 0;
     const touchMove = { active: false, dx: 0, dy: 0 };
     let touchFiring = false;
 
-    // Draw a LEGO brick with technical panel lines, relief, and 3D studs
-    function drawLegoBrick(x, y, w, h, color, borderColor = 'rgba(0,0,0,0.5)') {
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, w, h);
+    // =========================================================
+    // INICIALIZACIÓN THREE.JS
+    // =========================================================
+    const container = document.getElementById('gameContainer');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 450);
 
-      ctx.strokeStyle = borderColor;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x, y, w, h);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
 
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.28)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+    // Luces modernas 2026
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.75);
+    scene.add(hemiLight);
 
-      ctx.beginPath();
-      ctx.moveTo(x + w / 2, y + 6);
-      ctx.lineTo(x + w / 2, y + h - 6);
-      ctx.moveTo(x + 6, y + h / 2);
-      ctx.lineTo(x + w - 6, y + h / 2);
-      ctx.stroke();
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    sunLight.position.set(60, 110, 50);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 260;
+    const d = 110;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fillRect(x + 2, y + 2, w - 4, 3);
-      ctx.fillStyle = 'rgba(0,0,0,0.22)';
-      ctx.fillRect(x + 2, y + h - 5, w - 4, 3);
+    // Grupos de la escena
+    const worldGroup = new THREE.Group();
+    const lobbyGroup = new THREE.Group();
+    const entityGroup = new THREE.Group();
+    scene.add(worldGroup);
+    scene.add(lobbyGroup);
+    scene.add(entityGroup);
 
-      const step = 18;
-      for (let sx = x + 10; sx < x + w - 6; sx += step) {
-        for (let sy = y + 10; sy < y + h - 6; sy += step) {
-          ctx.fillStyle = 'rgba(0,0,0,0.28)';
-          ctx.beginPath(); ctx.arc(sx + 1, sy + 1, 4.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = color;
-          ctx.beginPath(); ctx.arc(sx, sy, 4.8, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.arc(sx, sy, 4.2, Math.PI, Math.PI * 1.9); ctx.stroke();
-        }
-      }
+    // Textura procedural para bloques LEGO con paneles técnicos
+    function createLegoPanelTexture(hexColor) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const col = new THREE.Color(hexColor);
+      g.fillStyle = '#' + col.getHexString();
+      g.fillRect(0, 0, 128, 128);
+      g.strokeStyle = 'rgba(0,0,0,0.35)';
+      g.lineWidth = 6;
+      g.strokeRect(4, 4, 120, 120);
+      g.strokeStyle = 'rgba(0,0,0,0.22)';
+      g.lineWidth = 3;
+      g.strokeRect(18, 18, 92, 92);
+      g.beginPath();
+      g.moveTo(64, 18); g.lineTo(64, 110);
+      g.moveTo(18, 64); g.lineTo(110, 64);
+      g.stroke();
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      g.fillRect(6, 6, 116, 10);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
     }
 
-    // Minifigura LEGO 100% diferenciada por personaje
-    function drawUniqueMinifig(c, weaponDef, angle, isMoving, phase, swingTimer) {
+    // Geometrías compartidas para alto rendimiento (50 vs 50)
+    const studGeo = new THREE.CylinderGeometry(0.45, 0.48, 0.25, 10);
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+    // =========================================================
+    // CONSTRUCTOR DE LAS 8 MINIFIGURAS LEGO EN 3D
+    // =========================================================
+    function buildLegoMinifigMesh(c, weaponDef) {
+      const root = new THREE.Group();
       const isYoda = c.id === 'yoda';
-      const yScale = isYoda ? 0.78 : 1.0;
-      const walk = isMoving ? Math.sin(lobbyTime * 16 + phase) * 3 : 0;
+      const legH = isYoda ? 0.8 : 1.45;
+      const yOff = isYoda ? -0.35 : 0;
 
-      ctx.save();
-      ctx.scale(1, yScale);
+      const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: opts.metal || 0.1, emissive: opts.emissive || 0x000000, emissiveIntensity: opts.ei || 0 });
 
-      if (c.id === 'vader' || c.id === 'mando') {
-        ctx.fillStyle = c.id === 'vader' ? '#020617' : '#3f3f46';
-        ctx.beginPath();
-        ctx.moveTo(-12, -9); ctx.lineTo(12, -9);
-        ctx.lineTo(16, 13); ctx.lineTo(-16, 13);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke();
+      // Piernas
+      const legsGroup = new THREE.Group();
+      const legMat = mat(c.pants);
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.68, legH, 0.75), legMat);
+      leftLeg.position.set(-0.4, legH / 2, 0);
+      leftLeg.castShadow = true;
+      const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.68, legH, 0.75), legMat);
+      rightLeg.position.set(0.4, legH / 2, 0);
+      rightLeg.castShadow = true;
+      legsGroup.add(leftLeg, rightLeg);
+      root.add(legsGroup);
+
+      // Cadera / Cinturón
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.32, 0.82), mat(c.belt));
+      belt.position.set(0, legH + 0.15, 0);
+      root.add(belt);
+      if (c.id === 'vader' || c.id === 'luke') {
+        const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.22, 0.1), mat(0xfacc15, { metal: 0.6 }));
+        buckle.position.set(0, legH + 0.15, 0.42);
+        root.add(buckle);
       }
 
-      ctx.fillStyle = c.pants || '#0f172a';
-      ctx.fillRect(-9, 3 + walk * 0.4, 8, 12);
-      ctx.fillRect(1, 3 - walk * 0.4, 8, 12);
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2;
-      ctx.strokeRect(-9, 3 + walk * 0.4, 8, 12);
-      ctx.strokeRect(1, 3 - walk * 0.4, 8, 12);
+      // Torso trapezoidal estilo LEGO
+      const torsoY = legH + 1.05;
+      const torsoMat = mat(c.body, { metal: c.id === 'mando' ? 0.5 : 0.1 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(1.62, 1.5, 0.82), torsoMat);
+      torso.position.set(0, torsoY, 0);
+      torso.castShadow = true;
+      root.add(torso);
 
-      ctx.fillStyle = c.body;
-      ctx.beginPath();
-      ctx.moveTo(-10, -10); ctx.lineTo(10, -10);
-      ctx.lineTo(12, 6); ctx.lineTo(-12, 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(0,0,0,0.22)'; ctx.lineWidth = 1;
-      ctx.strokeRect(-7, -7, 14, 10);
-
+      // Detalles únicos del torso
       if (c.id === 'vader') {
-        ctx.fillStyle = '#1e293b'; ctx.fillRect(-9, -9, 18, 5);
-        ctx.fillStyle = '#94a3b8'; ctx.fillRect(-4, -5, 8, 8);
-        ctx.fillStyle = '#ef4444'; ctx.fillRect(-3, -3, 2, 2);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(1, -3, 2, 2);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-3, 0, 6, 2);
-        ctx.fillStyle = '#334155'; ctx.fillRect(-11, 3, 22, 3);
-        ctx.fillStyle = '#facc15'; ctx.fillRect(-3, 3.5, 6, 2);
-      } else if (c.id === 'luke') {
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(4, 5); ctx.moveTo(9, -9); ctx.lineTo(-4, 5); ctx.stroke();
-        ctx.fillStyle = '#78350f'; ctx.fillRect(-11, 3, 22, 3);
-        ctx.fillStyle = '#facc15'; ctx.fillRect(-2, 3.5, 4, 2);
+        // Panel de control en el pecho con botones rojos y azules
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.72, 0.12), mat(0x94a3b8, { metal: 0.4 }));
+        panel.position.set(0, torsoY + 0.1, 0.42);
+        const btnR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.14), mat(0xef4444, { emissive: 0xef4444, ei: 0.8 }));
+        btnR.position.set(-0.18, torsoY + 0.2, 0.43);
+        const btnB = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.14), mat(0x38bdf8, { emissive: 0x38bdf8, ei: 0.8 }));
+        btnB.position.set(0.18, torsoY + 0.2, 0.43);
+        root.add(panel, btnR, btnB);
       } else if (c.id === 'han') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-10, -10, 6, 15);
-        ctx.fillRect(4, -10, 6, 15);
-        ctx.fillStyle = '#78350f'; ctx.fillRect(-11, 3, 22, 3);
-      } else if (c.id === 'yoda') {
-        ctx.fillStyle = '#713f12'; ctx.fillRect(-4, -9, 8, 14);
-        ctx.fillStyle = '#451a03'; ctx.fillRect(-11, 3, 22, 3);
+        // Chaleco negro sobre camisa blanca
+        const vestL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.52, 0.86), mat(0x0f172a));
+        vestL.position.set(-0.56, torsoY, 0);
+        const vestR = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.52, 0.86), mat(0x0f172a));
+        vestR.position.set(0.56, torsoY, 0);
+        root.add(vestL, vestR);
       } else if (c.id === 'mando') {
-        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(-7, -8, 14, 7);
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(-9, -9); ctx.lineTo(9, 5); ctx.stroke();
-        ctx.fillStyle = '#451a03'; ctx.fillRect(-11, 3, 22, 3);
+        const chest = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.75, 0.14), mat(0xcbd5e1, { metal: 0.75 }));
+        chest.position.set(0, torsoY + 0.2, 0.42);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.65, 0.88), mat(0x78350f));
+        band.position.set(0, torsoY, 0);
+        band.rotation.z = 0.65;
+        root.add(chest, band);
       } else if (c.id === 'storm') {
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-8, -9, 16, 2.5);
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-        ctx.strokeRect(-7, -5, 14, 6);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-11, 3, 22, 3);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-8, 3.5, 3, 2); ctx.fillRect(-2, 3.5, 4, 2); ctx.fillRect(5, 3.5, 3, 2);
-      } else if (c.id === 'maul') {
-        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(-8, -9); ctx.lineTo(8, 4); ctx.stroke();
-        ctx.fillStyle = '#334155'; ctx.fillRect(-11, 3, 22, 3);
+        const chestLine = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.22, 0.86), mat(0x0f172a));
+        chestLine.position.set(0, torsoY + 0.52, 0);
+        root.add(chestLine);
       } else if (c.id === 'boba') {
-        ctx.fillStyle = '#14532d'; ctx.fillRect(-8, -8, 16, 8);
-        ctx.fillStyle = '#facc15'; ctx.fillRect(-6, -6, 4, 3);
-        ctx.fillStyle = '#dc2626'; ctx.fillRect(2, -6, 4, 3);
-        ctx.fillStyle = '#78350f'; ctx.fillRect(-11, 3, 22, 3);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.12), mat(0x14532d));
+        plate.position.set(0, torsoY + 0.2, 0.42);
+        const crestY = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.14), mat(0xfacc15));
+        crestY.position.set(-0.28, torsoY + 0.25, 0.43);
+        const crestR = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.14), mat(0xdc2626));
+        crestR.position.set(0.28, torsoY + 0.25, 0.43);
+        root.add(plate, crestY, crestR);
+      } else if (c.id === 'luke') {
+        const strap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.86), mat(0x94a3b8));
+        strap.position.set(0, torsoY, 0); strap.rotation.z = -0.6;
+        root.add(strap);
+      } else if (c.id === 'maul') {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.55, 0.86), mat(0xdc2626));
+        trim.position.set(0, torsoY, 0); trim.rotation.z = 0.55;
+        root.add(trim);
       }
 
-      ctx.fillStyle = c.id === 'han' ? '#f8fafc' : c.body;
-      ctx.fillRect(-15, -9, 5, 13); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2; ctx.strokeRect(-15, -9, 5, 13);
-      ctx.fillRect(10, -9, 5, 13); ctx.strokeRect(10, -9, 5, 13);
-
-      ctx.fillStyle = c.hands || '#facc15';
-      ctx.beginPath(); ctx.arc(-12.5, 5, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(12.5, 5, 3.2, 0, Math.PI * 2); ctx.fill();
-
-      ctx.save();
-      ctx.rotate(angle);
-      if (weaponDef.type === 'melee') {
-        const swing = swingTimer > 0 ? Math.sin(swingTimer * 25) * 0.9 : 0;
-        ctx.rotate(swing);
-        ctx.fillStyle = '#475569'; ctx.fillRect(10, -2.5, 8, 5);
-        ctx.strokeStyle = weaponDef.color; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(swingTimer > 0 ? weaponDef.range : 44, 0); ctx.stroke();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(swingTimer > 0 ? weaponDef.range : 44, 0); ctx.stroke();
-      } else {
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(10, -3, 18, 6);
-        ctx.fillStyle = weaponDef.color; ctx.fillRect(25, -2.5, 4, 5);
+      // Capa (Vader y Mandaloriano)
+      if (c.id === 'vader' || c.id === 'mando') {
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.7, 0.12), mat(c.id === 'vader' ? 0x020617 : 0x3f3f46));
+        cape.position.set(0, legH + 0.45, -0.56);
+        cape.rotation.x = 0.14;
+        cape.castShadow = true;
+        root.add(cape);
       }
-      ctx.restore();
 
-      ctx.fillStyle = c.head;
-      ctx.fillRect(-8.5, -24, 17, 14);
-      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(-8.5, -24, 17, 14);
+      // Brazos y manos C amarillas/temáticas
+      const armColor = c.id === 'han' ? 0xf8fafc : c.body;
+      const armMat = mat(armColor);
+      const handMat = mat(c.hands);
 
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.32, 0.52), armMat);
+      leftArm.position.set(-1.12, torsoY, 0.08);
+      leftArm.rotation.x = -0.15;
+      leftArm.castShadow = true;
+      const leftHand = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 6, 10, Math.PI * 1.4), handMat);
+      leftHand.position.set(-1.12, torsoY - 0.72, 0.22);
+      leftHand.rotation.z = Math.PI * 0.8;
+
+      const rightArmGroup = new THREE.Group();
+      rightArmGroup.position.set(1.12, torsoY + 0.45, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.32, 0.52), armMat);
+      rightArm.position.set(0, -0.45, 0.25);
+      rightArm.rotation.x = -Math.PI * 0.45;
+      rightArm.castShadow = true;
+      const rightHand = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.09, 6, 10, Math.PI * 1.4), handMat);
+      rightHand.position.set(0, -0.52, 0.92);
+      rightHand.rotation.y = Math.PI / 2;
+      rightArmGroup.add(rightArm, rightHand);
+
+      // Arma 3D en la mano derecha
+      const weaponGroup = buildWeapon3D(weaponDef);
+      weaponGroup.position.set(0, -0.48, 1.15);
+      rightArmGroup.add(weaponGroup);
+
+      root.add(leftArm, leftHand, rightArmGroup);
+
+      // Cabeza cilíndrica LEGO
+      const headY = torsoY + 1.32;
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.02, 14), mat(c.head));
+      head.position.set(0, headY, 0);
+      head.castShadow = true;
+      root.add(head);
+
+      // Stud superior de la cabeza
+      const headStud = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 12), mat(c.head));
+      headStud.position.set(0, headY + 0.6, 0);
+      root.add(headStud);
+
+      // Cascos / Rostros / Orejas / Cuernos
       if (c.id === 'vader') {
-        ctx.fillStyle = '#020617';
-        ctx.beginPath();
-        ctx.moveTo(-12, -10); ctx.lineTo(-10, -26); ctx.lineTo(0, -31); ctx.lineTo(10, -26); ctx.lineTo(12, -10);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1e293b';
-        ctx.beginPath(); ctx.arc(-3.8, -19, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(3.8, -19, 2.3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#64748b';
-        ctx.beginPath(); ctx.moveTo(-5, -15); ctx.lineTo(5, -15); ctx.lineTo(0, -10); ctx.closePath(); ctx.fill();
+        const helmet = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.55, 14), mat(0x020617, { metal: 0.5 }));
+        helmet.position.set(0, headY + 0.15, -0.05);
+        const mask = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.85, 0.52), mat(0x111827, { metal: 0.4 }));
+        mask.position.set(0, headY - 0.1, 0.36);
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), mat(0x334155, { metal: 0.8 }));
+        eyeL.position.set(-0.22, headY + 0.05, 0.58);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+        const grille = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.38, 3), mat(0x64748b, { metal: 0.7 }));
+        grille.position.set(0, headY - 0.26, 0.62);
+        grille.rotation.x = Math.PI;
+        root.add(helmet, mask, eyeL, eyeR, grille);
       } else if (c.id === 'yoda') {
-        ctx.fillStyle = '#4ade80';
-        ctx.beginPath(); ctx.moveTo(-8.5, -20); ctx.lineTo(-18, -22); ctx.lineTo(-8.5, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(8.5, -20); ctx.lineTo(18, -22); ctx.lineTo(8.5, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-3.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(3.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
+        const earL = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.25, 6), mat(0x4ade80));
+        earL.position.set(-0.98, headY, 0); earL.rotation.z = Math.PI * 0.55;
+        const earR = earL.clone(); earR.position.x = 0.98; earR.rotation.z = -Math.PI * 0.55;
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mat(0x0f172a));
+        eyeL.position.set(-0.22, headY + 0.08, 0.52);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+        root.add(earL, earR, eyeL, eyeR);
       } else if (c.id === 'mando') {
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(-9.5, -26, 19, 16); ctx.strokeRect(-9.5, -26, 19, 16);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-6.5, -20, 13, 3.2);
-        ctx.fillRect(-2, -20, 4, 8.5);
+        const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 1.15, 14), mat(0x94a3b8, { metal: 0.85 }));
+        helm.position.set(0, headY + 0.05, 0);
+        const visorH = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.2, 0.2), mat(0x020617));
+        visorH.position.set(0, headY + 0.1, 0.62);
+        const visorV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.2), mat(0x020617));
+        visorV.position.set(0, headY - 0.14, 0.62);
+        root.add(helm, visorH, visorV);
       } else if (c.id === 'boba') {
-        ctx.fillStyle = '#15803d';
-        ctx.fillRect(-9.5, -26, 19, 16); ctx.strokeRect(-9.5, -26, 19, 16);
-        ctx.fillStyle = '#991b1b'; ctx.fillRect(-7, -20.5, 14, 4);
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-6, -20, 12, 3); ctx.fillRect(-2, -20, 4, 8.5);
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(9.5, -22); ctx.lineTo(12, -31); ctx.stroke();
-        ctx.fillStyle = '#facc15'; ctx.fillRect(10.5, -32, 3, 2);
+        const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 1.15, 14), mat(0x15803d, { metal: 0.35 }));
+        helm.position.set(0, headY + 0.05, 0);
+        const visorH = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.2, 0.2), mat(0x020617));
+        visorH.position.set(0, headY + 0.1, 0.62);
+        const visorV = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.58, 0.2), mat(0x020617));
+        visorV.position.set(0, headY - 0.14, 0.62);
+        const ant = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), mat(0x94a3b8));
+        ant.position.set(0.72, headY + 0.35, 0);
+        const antTip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.14), mat(0xfacc15));
+        antTip.position.set(0.66, headY + 0.8, 0);
+        root.add(helm, visorH, visorV, ant, antTip);
       } else if (c.id === 'storm') {
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-10, -26, 20, 16); ctx.strokeRect(-10, -26, 20, 16);
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-8, -23, 16, 2);
-        ctx.fillRect(-6.5, -19.5, 5, 3);
-        ctx.fillRect(1.5, -19.5, 5, 3);
-        ctx.beginPath(); ctx.moveTo(-5, -13); ctx.lineTo(0, -16); ctx.lineTo(5, -13); ctx.closePath(); ctx.fill();
+        const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.72, 1.15, 14), mat(0xf8fafc));
+        helm.position.set(0, headY + 0.05, 0);
+        const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.18), mat(0x020617));
+        eyeL.position.set(-0.24, headY + 0.1, 0.62);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.24;
+        const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.18), mat(0x020617));
+        mouth.position.set(0, headY - 0.25, 0.64);
+        root.add(helm, eyeL, eyeR, mouth);
       } else if (c.id === 'maul') {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(-8.5, -24, 3, 14); ctx.fillRect(5.5, -24, 3, 14); ctx.fillRect(-1.5, -24, 3, 14);
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath(); ctx.arc(-3.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(3.5, -18, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fef3c7';
-        [-6, -2, 2, 6].forEach(hx => {
-          ctx.beginPath(); ctx.moveTo(hx - 1.5, -24); ctx.lineTo(hx, -29); ctx.lineTo(hx + 1.5, -24); ctx.closePath(); ctx.fill();
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), mat(0xfacc15, { emissive: 0xfacc15, ei: 0.7 }));
+        eyeL.position.set(-0.22, headY + 0.08, 0.52);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.02, 1.15), mat(0x020617));
+        stripe.position.set(0, headY, 0);
+        root.add(eyeL, eyeR, stripe);
+        [-0.36, 0, 0.36].forEach(hx => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.42, 6), mat(0xfef3c7));
+          horn.position.set(hx, headY + 0.65, 0.2);
+          root.add(horn);
         });
       } else {
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath(); ctx.arc(-3.5, -18, 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(3.5, -18, 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(0, -15, 3, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+        // Luke y Han: ojos + cabello esculpido
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), mat(0x0f172a));
+        eyeL.position.set(-0.22, headY + 0.08, 0.52);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.22;
+        root.add(eyeL, eyeR);
         if (c.hair) {
-          ctx.fillStyle = c.hair;
-          ctx.fillRect(-10, -28, 20, 6); ctx.strokeRect(-10, -28, 20, 6);
-          ctx.fillRect(-10, -22, 3, 5); ctx.fillRect(7, -22, 3, 5);
+          const hair = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.5, 1.24), mat(c.hair));
+          hair.position.set(0, headY + 0.48, -0.05);
+          const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.62, 0.8), mat(c.hair));
+          sideL.position.set(-0.56, headY + 0.05, -0.1);
+          const sideR = sideL.clone(); sideR.position.x = 0.56;
+          root.add(hair, sideL, sideR);
         }
       }
 
-      ctx.restore();
+      root.userData = { rightArmGroup, legsGroup, leftLeg, rightLeg, weaponGroup };
+      return root;
     }
 
-    function drawLegoMinifig(u) {
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(0, 14, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-      ctx.strokeStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
-      ctx.lineWidth = u.isPlayer ? 3.5 : 2;
-      ctx.beginPath(); ctx.ellipse(0, 12, u.radius + 3, (u.radius + 3) * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
-
-      drawUniqueMinifig(u.charDef, u.weapon, u.angle, u.isMoving, u.phase, u.swingTimer);
+    function buildWeapon3D(w) {
+      const g = new THREE.Group();
+      if (w.type === 'melee') {
+        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.7, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.8, roughness: 0.2 }));
+        hilt.rotation.x = Math.PI / 2;
+        const blade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.08, w.id === 'saberD' ? 4.2 : 2.8, 8),
+          new THREE.MeshBasicMaterial({ color: w.color })
+        );
+        blade.rotation.x = Math.PI / 2;
+        blade.position.z = w.id === 'saberD' ? 0.4 : 1.7;
+        g.add(hilt, blade);
+      } else {
+        const gun = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, w.id === 'sniper' ? 2.1 : 1.15), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4 }));
+        gun.position.z = w.id === 'sniper' ? 0.65 : 0.35;
+        const tip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.2), new THREE.MeshBasicMaterial({ color: w.color }));
+        tip.position.z = w.id === 'sniper' ? 1.72 : 0.95;
+        g.add(gun, tip);
+      }
+      return g;
     }
 
-    // Audio
+    // =========================================================
+    // CONSTRUCCIÓN DEL LOBBY 3D (PLATAFORMA GIRATORIA)
+    // =========================================================
+    let lobbyShowcaseMesh = null;
+
+    function buildLobbyScene() {
+      while (lobbyGroup.children.length) lobbyGroup.remove(lobbyGroup.children[0]);
+      const m = MAPS[selectedMap];
+      scene.background = new THREE.Color(m.sky);
+      scene.fog = new THREE.Fog(m.fog, 22, 85);
+      hemiLight.color.setHex(m.ambient);
+
+      // Plataforma circular LEGO
+      const plat = new THREE.Mesh(
+        new THREE.CylinderGeometry(3.8, 4.2, 0.65, 24),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.3 })
+      );
+      plat.position.y = -0.32;
+      plat.receiveShadow = true;
+      lobbyGroup.add(plat);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(3.85, 0.12, 8, 32),
+        new THREE.MeshBasicMaterial({ color: selectedTeam === 'rebel' ? 0x38bdf8 : 0xf43f5e })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.02;
+      lobbyGroup.add(ring);
+
+      // Suelo lejano del planeta
+      const bgFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(180, 180),
+        new THREE.MeshStandardMaterial({ color: m.ground, roughness: 0.85 })
+      );
+      bgFloor.rotation.x = -Math.PI / 2;
+      bgFloor.position.y = -0.68;
+      lobbyGroup.add(bgFloor);
+
+      // Minifigura destacada en el Lobby
+      const charDef = CHARACTERS[selectedTeam].find(c => c.id === selectedCharId) || CHARACTERS[selectedTeam][0];
+      const weaponDef = WEAPONS.find(w => w.id === selectedWeaponId) || WEAPONS[0];
+      lobbyShowcaseMesh = buildLegoMinifigMesh(charDef, weaponDef);
+      lobbyShowcaseMesh.scale.set(1.25, 1.25, 1.25);
+      lobbyShowcaseMesh.position.set(0, 0, 0);
+      lobbyGroup.add(lobbyShowcaseMesh);
+    }
+
+    // =========================================================
+    // CONSTRUCCIÓN DEL MUNDO 3D (CON STUDS, BLOQUES, LAVA Y COFRES)
+    // =========================================================
+    function generateWorld3D() {
+      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+      obstacles = []; chests = []; lavaMeshes = [];
+      const m = MAPS[selectedMap];
+      scene.background = new THREE.Color(m.sky);
+      scene.fog = new THREE.Fog(m.fog, 55, 195);
+      hemiLight.color.setHex(m.ambient);
+
+      // Suelo base LEGO
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(WORLD_SIZE + 80, WORLD_SIZE + 80),
+        new THREE.MeshStandardMaterial({ color: m.ground, roughness: 0.75 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      worldGroup.add(ground);
+
+      // InstancedMesh de Studs 3D (cuadrícula de cilindros LEGO súper rápida)
+      const spacing = 6;
+      const countPerSide = Math.floor(WORLD_SIZE / spacing);
+      const totalStuds = countPerSide * countPerSide;
+      const studMat = new THREE.MeshStandardMaterial({ color: m.stud, roughness: 0.5 });
+      const studsInst = new THREE.InstancedMesh(studGeo, studMat, totalStuds);
+      studsInst.receiveShadow = true;
+      const dummy = new THREE.Object3D();
+      let idx = 0;
+      for (let gx = -HALF_WORLD + spacing / 2; gx < HALF_WORLD; gx += spacing) {
+        for (let gz = -HALF_WORLD + spacing / 2; gz < HALF_WORLD; gz += spacing) {
+          dummy.position.set(gx, 0.12, gz);
+          dummy.updateMatrix();
+          studsInst.setMatrixAt(idx++, dummy.matrix);
+        }
+      }
+      studsInst.instanceMatrix.needsUpdate = true;
+      worldGroup.add(studsInst);
+
+      // Río de lava en Mustafar + puentes de piedra
+      if (selectedMap === 'mustafar') {
+        const lavaMat = new THREE.MeshBasicMaterial({ color: 0xea580c });
+        const lava = new THREE.Mesh(new THREE.BoxGeometry(16, 0.35, WORLD_SIZE), lavaMat);
+        lava.position.set(0, 0.08, 0);
+        worldGroup.add(lava);
+        lavaMeshes.push(lava);
+
+        for (let i = -2; i <= 2; i++) {
+          const bTex = createLegoPanelTexture(0x64748b);
+          const bridge = new THREE.Mesh(
+            new THREE.BoxGeometry(22, 0.9, 10),
+            new THREE.MeshStandardMaterial({ map: bTex, roughness: 0.6 })
+          );
+          bridge.position.set(0, 0.45, i * 44);
+          bridge.receiveShadow = true;
+          worldGroup.add(bridge);
+          obstacles.push({ mesh: bridge, x: 0, z: i * 44, w: 22, d: 10, isBridge: true });
+        }
+      }
+
+      // Obstáculos de bloques LEGO con textura de paneles técnicos
+      const rockTex = createLegoPanelTexture(m.rock);
+      const rockMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.45 });
+      for (let i = 0; i < 42; i++) {
+        const w = 5 + Math.random() * 6;
+        const h = 3.5 + Math.random() * 4.5;
+        const d = 4 + Math.random() * 5;
+        const x = (Math.random() - 0.5) * (WORLD_SIZE - 30);
+        const z = (Math.random() - 0.5) * (WORLD_SIZE - 30);
+        if (selectedMap === 'mustafar' && Math.abs(x) < 14) continue;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rockMat);
+        mesh.position.set(x, h / 2, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        worldGroup.add(mesh);
+        obstacles.push({ mesh, x, z, w, d, h, isWall: false, isBridge: false });
+      }
+
+      // Cofres LEGO brillantes
+      const chestMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xb45309, emissiveIntensity: 0.35, roughness: 0.3 });
+      for (let i = 0; i < 20; i++) {
+        const x = (Math.random() - 0.5) * (WORLD_SIZE - 36);
+        const z = (Math.random() - 0.5) * (WORLD_SIZE - 36);
+        if (selectedMap === 'mustafar' && Math.abs(x) < 12) continue;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 2.0), chestMat);
+        mesh.position.set(x, 0.9, z);
+        mesh.castShadow = true;
+        worldGroup.add(mesh);
+        chests.push({ mesh, x, z, opened: false });
+      }
+    }
+
+    function isInLava(x, z) {
+      if (selectedMap !== 'mustafar') return false;
+      for (const o of obstacles) {
+        if (o.isBridge && Math.abs(x - o.x) <= o.w / 2 && Math.abs(z - o.z) <= o.d / 2) return false;
+      }
+      return Math.abs(x) < 8;
+    }
+
+    // =========================================================
+    // AUDIO WEB AUDIO API
+    // =========================================================
     let audioCtx = null;
     function initAudio() {
       if (!audioCtx) {
@@ -547,30 +771,25 @@
       osc.connect(gain); gain.connect(audioCtx.destination);
       if (type === 'laser') {
         osc.type = 'sawtooth'; osc.frequency.setValueAtTime(760, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
-        gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        gain.gain.setValueAtTime(0.04, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         osc.start(now); osc.stop(now + 0.09);
       } else if (type === 'saber') {
         osc.type = 'triangle'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(260, now + 0.12);
-        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         osc.start(now); osc.stop(now + 0.14);
       } else if (type === 'chest') {
         osc.type = 'sine'; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.07); osc.frequency.setValueAtTime(784, now + 0.14);
-        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
         osc.start(now); osc.stop(now + 0.29);
-      } else if (type === 'jump') {
-        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(90, now + 0.32);
-        gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
-        osc.start(now); osc.stop(now + 0.34);
-      } else if (type === 'glider') {
-        osc.type = 'triangle'; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(480, now + 0.18);
-        gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.start(now); osc.stop(now + 0.21);
       }
     }
 
+    // =========================================================
+    // UI Y SELECTORES DEL LOBBY
+    // =========================================================
     function showToast(msg) {
       const el = document.getElementById('toastMsg');
-      el.textContent = msg; el.classList.remove('hidden'); toastTimer = 3.2;
+      el.textContent = msg; el.classList.remove('hidden'); toastTimer = 3.0;
     }
 
     function toggleLobbyPanel(panel) {
@@ -598,9 +817,10 @@
     function selectTeam(team) {
       selectedTeam = team;
       selectedCharId = CHARACTERS[team][0].id;
-      document.getElementById('btnTeamRebel').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg ' + (team === 'rebel' ? 'border-blue-400 bg-blue-600/40' : 'border-slate-600 bg-blue-950/30');
-      document.getElementById('btnTeamEmpire').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg ' + (team === 'empire' ? 'border-red-400 bg-red-600/40' : 'border-slate-600 bg-red-950/30');
+      document.getElementById('btnTeamRebel').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg cursor-pointer ' + (team === 'rebel' ? 'border-blue-400 bg-blue-600/40' : 'border-slate-600 bg-blue-950/30');
+      document.getElementById('btnTeamEmpire').className = 'btn-lego rounded-xl p-4 border-2 text-left shadow-lg cursor-pointer ' + (team === 'empire' ? 'border-red-400 bg-red-600/40' : 'border-slate-600 bg-red-950/30');
       renderMenuSelectors();
+      if (gameState === 'menu') buildLobbyScene();
     }
 
     function selectMap(mapKey) {
@@ -611,6 +831,7 @@
         else { el.classList.remove('border-yellow-400', 'ring-2', 'ring-yellow-400/50'); el.classList.add('border-slate-600'); }
       });
       renderMenuSelectors();
+      if (gameState === 'menu') buildLobbyScene();
     }
 
     function renderMenuSelectors() {
@@ -632,7 +853,7 @@
         const btn = document.createElement('button');
         btn.className = `p-2 rounded-xl border text-left text-xs ${selectedCharId === c.id ? 'border-yellow-400 bg-yellow-400/20' : 'border-slate-600 bg-slate-800/70'} ${unlocked ? 'cursor-pointer' : 'opacity-50'}`;
         btn.innerHTML = `<div class="font-bold">${c.name}</div><div class="text-[10px] text-slate-300">${unlocked ? 'Desbloqueado' : 'Nivel ' + c.level}</div>`;
-        if (unlocked) btn.onclick = () => { selectedCharId = c.id; renderMenuSelectors(); };
+        if (unlocked) btn.onclick = () => { selectedCharId = c.id; renderMenuSelectors(); if (gameState === 'menu') buildLobbyScene(); };
         charGrid.appendChild(btn);
       });
 
@@ -643,7 +864,7 @@
         const btn = document.createElement('button');
         btn.className = `p-2 rounded-xl border text-left text-xs ${selectedWeaponId === w.id ? 'border-cyan-400 bg-cyan-400/20' : 'border-slate-600 bg-slate-800/70'} ${unlocked ? 'cursor-pointer' : 'opacity-50'}`;
         btn.innerHTML = `<div class="font-bold">${w.name}</div><div class="text-[10px] text-slate-300">${unlocked ? 'Listo' : 'Nivel ' + w.level}</div>`;
-        if (unlocked) btn.onclick = () => { selectedWeaponId = w.id; renderMenuSelectors(); };
+        if (unlocked) btn.onclick = () => { selectedWeaponId = w.id; renderMenuSelectors(); if (gameState === 'menu') buildLobbyScene(); };
         weaponGrid.appendChild(btn);
       });
     }
@@ -658,7 +879,17 @@
         const btn = document.createElement('button');
         btn.className = `px-2.5 py-2 rounded-xl border text-[11px] font-bold cursor-pointer ${active ? 'bg-yellow-400 text-slate-950 border-white' : 'bg-slate-900/85 text-slate-200 border-slate-600'}`;
         btn.textContent = `${idx + 1}. ${w.name.split(' ')[0]}`;
-        btn.onclick = () => { if (player) { player.weapon = w; selectedWeaponId = w.id; renderWeaponSlots(); } };
+        btn.onclick = () => {
+          if (player) {
+            player.weapon = w; selectedWeaponId = w.id;
+            const ud = player.mesh.userData;
+            ud.rightArmGroup.remove(ud.weaponGroup);
+            ud.weaponGroup = buildWeapon3D(w);
+            ud.weaponGroup.position.set(0, -0.48, 1.15);
+            ud.rightArmGroup.add(ud.weaponGroup);
+            renderWeaponSlots();
+          }
+        };
         container.appendChild(btn);
       });
     }
@@ -673,50 +904,23 @@
       }
     }
 
-    function generateWorld() {
-      obstacles = []; chests = []; lavaRivers = [];
-      const m = MAPS[selectedMap];
-      if (selectedMap === 'mustafar') {
-        lavaRivers.push({ x: WORLD_SIZE * 0.44, y: 0, w: 150, h: WORLD_SIZE });
-        for (let i = 1; i <= 4; i++) {
-          obstacles.push({ x: WORLD_SIZE * 0.44 - 20, y: i * 480, w: 190, h: 90, isBridge: true, color: '#64748b' });
-        }
-      }
-      for (let i = 0; i < 42; i++) {
-        obstacles.push({
-          x: 160 + Math.random() * (WORLD_SIZE - 320),
-          y: 160 + Math.random() * (WORLD_SIZE - 320),
-          w: 54 + Math.random() * 54,
-          h: 36 + Math.random() * 36,
-          color: m.rock, isWall: false
-        });
-      }
-      for (let i = 0; i < 22; i++) {
-        chests.push({ x: 180 + Math.random() * (WORLD_SIZE - 360), y: 180 + Math.random() * (WORLD_SIZE - 360), opened: false });
-      }
-    }
-
-    function isInLava(x, y) {
-      if (selectedMap !== 'mustafar') return false;
-      for (const b of obstacles) {
-        if (b.isBridge && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return false;
-      }
-      for (const l of lavaRivers) {
-        if (x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h) return true;
-      }
-      return false;
-    }
-
-    function createUnit(team, x, y, isPlayer, isHero) {
+    // =========================================================
+    // UNIDADES, COMBATE Y CONSTRUCCIÓN EN 3D
+    // =========================================================
+    function createUnit(team, x, z, isPlayer, isHero) {
       const list = CHARACTERS[team];
       const charDef = isPlayer ? (list.find(c => c.id === selectedCharId) || list[0]) : list[Math.floor(Math.random() * list.length)];
       const weaponDef = isPlayer ? (WEAPONS.find(w => w.id === selectedWeaponId) || WEAPONS[0]) : WEAPONS[Math.floor(Math.random() * (isHero ? 6 : 3))];
+      const mesh = buildLegoMinifigMesh(charDef, weaponDef);
+      mesh.position.set(x, 0, z);
+      entityGroup.add(mesh);
+
       return {
         id: Math.random().toString(36).slice(2),
         name: isPlayer ? `TÚ (${charDef.name})` : charDef.name,
         team, isPlayer, isHero,
-        x, y, radius: isPlayer ? 18 : 16,
-        angle: team === 'rebel' ? 0 : Math.PI,
+        mesh, x, z, radius: 1.4,
+        yaw: team === 'rebel' ? 0 : Math.PI,
         hp: isPlayer ? 120 : (isHero ? 110 : 75),
         maxHp: isPlayer ? 120 : (isHero ? 110 : 75),
         shield: isPlayer ? 50 : 0,
@@ -724,123 +928,133 @@
         weapon: weaponDef,
         cooldown: 0, swingTimer: 0, kills: 0, charDef,
         phase: Math.random() * Math.PI * 2, isMoving: false,
-        aiTimer: Math.random() * 1.5, strafeDir: Math.random() > 0.5 ? 1 : -1,
-        inBus: true, altitude: 1000, isGliding: false,
-        jumpAt: 0.1 + Math.random() * 0.8
+        strafeDir: Math.random() > 0.5 ? 1 : -1
       };
     }
 
     function startGame() {
-      initAudio(); gameState = 'bus';
-      units = []; projectiles = []; particles = []; windStreaks = [];
-      generateWorld();
+      initAudio();
+      gameState = 'playing';
+      lobbyGroup.visible = false;
+      worldGroup.visible = true;
+      entityGroup.visible = true;
 
-      const fromTop = Math.random() > 0.5;
-      transportShip = {
-        startX: 180,
-        startY: fromTop ? 360 + Math.random() * 450 : WORLD_SIZE - (360 + Math.random() * 450),
-        endX: WORLD_SIZE - 180,
-        endY: fromTop ? WORLD_SIZE - (360 + Math.random() * 450) : 360 + Math.random() * 450,
-        x: 180, y: 360, angle: 0, progress: 0, duration: 15
-      };
-      transportShip.x = transportShip.startX;
-      transportShip.y = transportShip.startY;
-      transportShip.angle = Math.atan2(transportShip.endY - transportShip.startY, transportShip.endX - transportShip.startX);
+      while (entityGroup.children.length) entityGroup.remove(entityGroup.children[0]);
+      units = []; projectiles = []; particles = [];
+      generateWorld3D();
 
-      // Vista normal centrada (1.0) desde el inicio
-      cameraZoom = 1.0; targetZoom = 1.0; playerAltitude = 1000;
-
+      // 50 vs 50
       for (let i = 0; i < 50; i++) {
         const isP = selectedTeam === 'rebel' && i === 0;
-        const u = createUnit('rebel', transportShip.x, transportShip.y, isP, i < 4);
-        u.jumpAt = isP ? 99 : (0.08 + (i % 10) * 0.082 + Math.random() * 0.03);
+        const x = -65 + (Math.random() - 0.5) * 35;
+        const z = (Math.random() - 0.5) * 110;
+        const u = createUnit('rebel', isP ? -55 : x, isP ? 0 : z, isP, i < 5);
         units.push(u);
         if (isP) player = u;
       }
       for (let i = 0; i < 50; i++) {
         const isP = selectedTeam === 'empire' && i === 0;
-        const u = createUnit('empire', transportShip.x, transportShip.y, isP, i < 4);
-        u.jumpAt = isP ? 99 : (0.1 + (i % 10) * 0.08 + Math.random() * 0.03);
+        const x = 65 + (Math.random() - 0.5) * 35;
+        const z = (Math.random() - 0.5) * 110;
+        const u = createUnit('empire', isP ? 55 : x, isP ? 0 : z, isP, i < 5);
         units.push(u);
         if (isP) player = u;
       }
 
-      camera.x = transportShip.x; camera.y = transportShip.y;
+      camYaw = selectedTeam === 'rebel' ? -Math.PI / 2 : Math.PI / 2;
+      camPitch = 0.28;
+
       document.getElementById('menuOverlay').classList.add('hidden');
       document.getElementById('endOverlay').classList.add('hidden');
       document.getElementById('hudOverlay').classList.remove('hidden');
-      document.getElementById('dropOverlay').classList.remove('hidden');
-      document.getElementById('altitudeMeter').classList.add('hidden');
       document.getElementById('creatorMenu').classList.add('hidden');
 
       const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth < 768;
       document.getElementById('touchControls').classList.toggle('hidden', !isTouch);
       document.getElementById('joystickZone').classList.toggle('hidden', !isTouch);
       renderWeaponSlots();
+      showToast('⚔️ ¡Batalla 3D 50 vs 50 iniciada!');
     }
 
     function returnToMenu() {
-      gameState = 'menu'; cameraZoom = 1; targetZoom = 1;
+      gameState = 'menu';
+      lobbyGroup.visible = true;
+      worldGroup.visible = false;
+      entityGroup.visible = false;
+      buildLobbyScene();
       document.getElementById('menuOverlay').classList.remove('hidden');
       document.getElementById('hudOverlay').classList.add('hidden');
       document.getElementById('endOverlay').classList.add('hidden');
-      document.getElementById('dropOverlay').classList.add('hidden');
-      document.getElementById('altitudeMeter').classList.add('hidden');
       document.getElementById('joystickZone').classList.add('hidden');
       document.getElementById('touchControls').classList.add('hidden');
       toggleLobbyPanel('none');
       renderMenuSelectors();
     }
 
-    function jumpFromShip() {
-      if (gameState !== 'bus' || !player) return;
-      gameState = 'skydive'; player.inBus = false;
-      player.x = transportShip.x; player.y = transportShip.y;
-      player.altitude = 1000; playerAltitude = 1000; targetZoom = 1.0;
-      document.getElementById('dropOverlay').classList.add('hidden');
-      document.getElementById('altitudeMeter').classList.remove('hidden');
-      playSound('jump'); showToast('🪂 ¡Caída libre! Movete con WASD o flechas.');
-    }
-
-    function deployGlider() {
-      if (gameState !== 'skydive' || !player) return;
-      gameState = 'glider'; player.isGliding = true; targetZoom = 1.0;
-      playSound('glider'); showToast('✨ ¡Planeador LEGO desplegado!');
-    }
-
     function buildWall() {
       if (gameState !== 'playing' || !player || player.hp <= 0 || player.bricks < 10) return;
       player.bricks -= 10;
-      const wx = player.x + Math.cos(player.angle) * 52 - 27;
-      const wy = player.y + Math.sin(player.angle) * 52 - 14;
-      obstacles.push({ x: wx, y: wy, w: 54, h: 28, color: '#facc15', isWall: true, hp: 100 });
-      spawnBricksBurst(wx + 27, wy + 14, '#facc15', 8);
+      const wx = player.x + Math.sin(player.yaw) * 5.2;
+      const wz = player.z + Math.cos(player.yaw) * 5.2;
+      const tex = createLegoPanelTexture(0xfacc15);
+      const wall = new THREE.Mesh(
+        new THREE.BoxGeometry(5.5, 3.6, 1.4),
+        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35 })
+      );
+      wall.position.set(wx, 1.8, wz);
+      wall.rotation.y = player.yaw;
+      wall.castShadow = true; wall.receiveShadow = true;
+      worldGroup.add(wall);
+      obstacles.push({ mesh: wall, x: wx, z: wz, w: 4.5, d: 2.5, h: 3.6, isWall: true, hp: 100 });
+      spawnBricksBurst(wx, 1.8, wz, 0xfacc15, 8);
     }
 
-    function spawnBricksBurst(x, y, color, count) {
+    function spawnBricksBurst(x, y, z, color, count) {
+      const mat = new THREE.MeshBasicMaterial({ color });
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2;
-        const s = 40 + Math.random() * 140;
-        particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.3, color, size: 5 + Math.random() * 5 });
+        const m = new THREE.Mesh(boxGeo, mat);
+        m.scale.set(0.45, 0.45, 0.45);
+        m.position.set(x, y, z);
+        entityGroup.add(m);
+        particles.push({
+          mesh: m,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 6 + Math.random() * 12,
+          vz: (Math.random() - 0.5) * 18,
+          life: 0.45 + Math.random() * 0.25
+        });
       }
     }
 
     function fireWeapon(u) {
       if (u.cooldown > 0) return;
       u.cooldown = u.weapon.fireRate;
+      const dirX = Math.sin(u.yaw);
+      const dirZ = Math.cos(u.yaw);
+
       if (u.weapon.type === 'melee') {
-        u.swingTimer = 0.16;
+        u.swingTimer = 0.2;
         if (u.isPlayer) playSound('saber');
         for (const t of units) {
-          if (t.hp <= 0 || t.team === u.team || t.inBus || t.altitude > 0) continue;
-          if (Math.hypot(t.x - u.x, t.y - u.y) <= u.weapon.range + t.radius) damageUnit(t, u.weapon.dmg, u);
+          if (t.hp <= 0 || t.team === u.team) continue;
+          if (Math.hypot(t.x - u.x, t.z - u.z) <= u.weapon.range + t.radius) {
+            damageUnit(t, u.weapon.dmg, u);
+          }
         }
       } else {
         if (u.isPlayer) playSound('laser');
+        const bolt = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.28, 1.8),
+          new THREE.MeshBasicMaterial({ color: u.weapon.color })
+        );
+        bolt.position.set(u.x + dirX * 1.8, 2.2, u.z + dirZ * 1.8);
+        bolt.rotation.y = u.yaw;
+        entityGroup.add(bolt);
         projectiles.push({
-          x: u.x + Math.cos(u.angle) * 20, y: u.y + Math.sin(u.angle) * 20,
-          vx: Math.cos(u.angle) * u.weapon.speed, vy: Math.sin(u.angle) * u.weapon.speed,
-          team: u.team, owner: u, dmg: u.weapon.dmg, color: u.weapon.color, life: 1.2
+          mesh: bolt,
+          x: bolt.position.x, z: bolt.position.z,
+          vx: dirX * u.weapon.speed, vz: dirZ * u.weapon.speed,
+          team: u.team, owner: u, dmg: u.weapon.dmg, life: 1.3
         });
       }
     }
@@ -849,11 +1063,14 @@
       if (target.isPlayer && godMode) return;
       if (target.shield > 0) { const ab = Math.min(target.shield, dmg); target.shield -= ab; dmg -= ab; }
       target.hp -= dmg;
-      spawnBricksBurst(target.x, target.y, target.team === 'rebel' ? '#38bdf8' : '#ef4444', 5);
+      spawnBricksBurst(target.x, 2.2, target.z, target.team === 'rebel' ? 0x38bdf8 : 0xef4444, 4);
       if (target.hp <= 0) {
-        target.hp = 0; spawnBricksBurst(target.x, target.y, '#facc15', 14);
+        target.hp = 0;
+        entityGroup.remove(target.mesh);
+        spawnBricksBurst(target.x, 2.2, target.z, 0xfacc15, 10);
         if (attacker) {
-          attacker.kills++; if (attacker.isPlayer) addXP(45);
+          attacker.kills++;
+          if (attacker.isPlayer) addXP(45);
           addKillFeed(`${attacker.name} eliminó a ${target.name}`);
         }
       }
@@ -867,6 +1084,7 @@
       while (kf.children.length > 4) kf.removeChild(kf.lastChild);
     }
 
+    // Panel CREADOR
     function toggleCreatorMenu() { document.getElementById('creatorMenu').classList.toggle('hidden'); }
     function creatorUnlockAllFn() { creatorUnlockedAll = true; playerLevel = 100; renderWeaponSlots(); showToast('🔓 ¡Todo desbloqueado (Nivel 100)!'); }
     function creatorHeal() { if (player) { player.hp = player.maxHp; player.shield = 100; player.bricks += 100; showToast('❤️ ¡Vida, escudo y bloques recargados!'); } }
@@ -874,42 +1092,34 @@
     function creatorSpawnSquad() {
       if (!player) return;
       for (let i = 0; i < 5; i++) {
-        const u = createUnit(player.team, player.x + (Math.random() - 0.5) * 120, player.y + (Math.random() - 0.5) * 120, false, true);
-        u.inBus = false; u.altitude = 0; units.push(u);
+        units.push(createUnit(player.team, player.x + (Math.random() - 0.5) * 12, player.z + (Math.random() - 0.5) * 12, false, true));
       }
       showToast('➕ ¡+5 refuerzos aliados desplegados!');
     }
     function touchFire(state) { touchFiring = state; }
 
+    // =========================================================
+    // BUCLE PRINCIPAL (UPDATE + RENDER)
+    // =========================================================
     function update(dt) {
       lobbyTime += dt;
-      if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) document.getElementById('toastMsg').classList.add('hidden'); }
-      if (gameState === 'menu' || gameState === 'ended') return;
-
-      cameraZoom += (targetZoom - cameraZoom) * Math.min(1, 3.8 * dt);
-
-      if (transportShip.progress < 1) {
-        transportShip.progress = Math.min(1, transportShip.progress + dt / transportShip.duration);
-        transportShip.x = transportShip.startX + (transportShip.endX - transportShip.startX) * transportShip.progress;
-        transportShip.y = transportShip.startY + (transportShip.endY - transportShip.startY) * transportShip.progress;
-        for (const u of units) {
-          if (!u.isPlayer && u.inBus && transportShip.progress >= u.jumpAt) {
-            u.inBus = false; u.x = transportShip.x + (Math.random() - 0.5) * 80; u.y = transportShip.y + (Math.random() - 0.5) * 80;
-            u.altitude = 900; u.isGliding = Math.random() > 0.4;
-          }
-        }
-        if (transportShip.progress >= 1 && gameState === 'bus') jumpFromShip();
+      if (toastTimer > 0) {
+        toastTimer -= dt;
+        if (toastTimer <= 0) document.getElementById('toastMsg').classList.add('hidden');
       }
 
-      if (gameState === 'skydive' || gameState === 'glider') {
-        if (Math.random() < (gameState === 'skydive' ? 0.7 : 0.3)) {
-          windStreaks.push({ x: Math.random() * canvas.width, y: -20, len: 30 + Math.random() * 45, speed: gameState === 'skydive' ? 750 : 320 });
-        }
+      if (gameState === 'menu') {
+        if (lobbyShowcaseMesh) lobbyShowcaseMesh.rotation.y += dt * 0.65;
+        camera.position.set(0, 3.6, 8.2);
+        camera.lookAt(0, 2.2, 0);
+        return;
       }
-      for (let i = windStreaks.length - 1; i >= 0; i--) {
-        windStreaks[i].y += windStreaks[i].speed * dt;
-        if (windStreaks[i].y > canvas.height + 60) windStreaks.splice(i, 1);
-      }
+
+      if (gameState === 'ended') return;
+
+      // Rotación de cámara con Q / E
+      if (keys['KeyQ']) camYaw += 2.2 * dt;
+      if (keys['KeyE']) camYaw -= 2.2 * dt;
 
       let rebelAlive = 0, empireAlive = 0;
 
@@ -917,113 +1127,145 @@
         if (u.hp <= 0) continue;
         if (u.team === 'rebel') rebelAlive++; else empireAlive++;
         u.isMoving = false;
-        if (u.inBus) { u.x = transportShip.x; u.y = transportShip.y; continue; }
-        if (!u.isPlayer && u.altitude > 0) {
-          u.altitude = Math.max(0, u.altitude - (u.isGliding ? 230 : 380) * dt);
-          const ang = Math.atan2(WORLD_SIZE / 2 - u.y, WORLD_SIZE / 2 - u.x);
-          u.x += Math.cos(ang + u.strafeDir * 0.5) * 120 * dt;
-          u.y += Math.sin(ang + u.strafeDir * 0.5) * 120 * dt;
-          continue;
-        }
         if (u.cooldown > 0) u.cooldown -= dt;
         if (u.swingTimer > 0) u.swingTimer -= dt;
 
-        if (u.isPlayer && (gameState === 'skydive' || gameState === 'glider')) {
-          let mx = 0, my = 0;
-          if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-          if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-          if (touchMove.active) { mx = touchMove.dx; my = touchMove.dy; }
-          const mag = Math.hypot(mx, my);
-          const spd = gameState === 'skydive' ? 390 : 300;
-          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * spd * dt; u.y += (my / Math.max(1, mag)) * spd * dt; u.angle = Math.atan2(my, mx); }
-          u.x = Math.max(80, Math.min(WORLD_SIZE - 80, u.x)); u.y = Math.max(80, Math.min(WORLD_SIZE - 80, u.y));
-          playerAltitude = Math.max(0, playerAltitude - (gameState === 'skydive' ? 240 : 125) * dt);
-          u.altitude = playerAltitude;
-          if (gameState === 'skydive' && playerAltitude <= 320) deployGlider();
-          document.getElementById('altitudeBar').style.height = `${(playerAltitude / 1000) * 100}%`;
-          document.getElementById('altitudeText').textContent = `${Math.ceil(playerAltitude)}m`;
-          if (playerAltitude <= 0) {
-            gameState = 'playing'; u.isGliding = false; targetZoom = 1;
-            document.getElementById('altitudeMeter').classList.add('hidden');
-            spawnBricksBurst(u.x, u.y, '#facc15', 14);
-            showToast('⚔️ ¡Aterrizaste! Eliminá al equipo enemigo.');
+        if (isInLava(u.x, u.z)) damageUnit(u, 22 * dt, null);
+
+        if (u.isPlayer) {
+          let fwd = 0, right = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
+          if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) right += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) right -= 1;
+          if (touchMove.active) { right = touchMove.dx; fwd = -touchMove.dy; }
+
+          const forwardX = -Math.sin(camYaw);
+          const forwardZ = -Math.cos(camYaw);
+          const rightX = Math.cos(camYaw);
+          const rightZ = -Math.sin(camYaw);
+
+          let mx = forwardX * fwd + rightX * right;
+          let mz = forwardZ * fwd + rightZ * right;
+          const mag = Math.hypot(mx, mz);
+          if (mag > 0.05) {
+            u.x += (mx / Math.max(1, mag)) * 22 * dt;
+            u.z += (mz / Math.max(1, mag)) * 22 * dt;
+            u.isMoving = true;
           }
-          continue;
-        }
 
-        if (isInLava(u.x, u.y)) damageUnit(u, 22 * dt, null);
+          u.yaw = camYaw + Math.PI;
+          u.x = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.x));
+          u.z = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.z));
 
-        if (u.isPlayer && gameState === 'playing') {
-          let mx = 0, my = 0;
-          if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
-          if (keys['KeyS'] || keys['ArrowDown']) my += 1;
-          if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
-          if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
-          if (touchMove.active) { mx = touchMove.dx; my = touchMove.dy; }
-          const mag = Math.hypot(mx, my);
-          if (mag > 0.05) { u.x += (mx / Math.max(1, mag)) * 255 * dt; u.y += (my / Math.max(1, mag)) * 255 * dt; u.isMoving = true; }
-          u.x = Math.max(30, Math.min(WORLD_SIZE - 30, u.x)); u.y = Math.max(30, Math.min(WORLD_SIZE - 30, u.y));
-          if (!touchMove.active) u.angle = Math.atan2((mouse.y - canvas.height / 2) / cameraZoom + camera.y - u.y, (mouse.x - canvas.width / 2) / cameraZoom + camera.x - u.x);
-          else if (mag > 0.1) u.angle = Math.atan2(my, mx);
-          if (mouse.down || keys['Space'] || touchFiring) fireWeapon(u);
+          if (mouseDown || keys['Space'] || touchFiring) fireWeapon(u);
+
+          // Cofres LEGO
           for (const c of chests) {
-            if (!c.opened && Math.hypot(c.x - u.x, c.y - u.y) < 42) {
-              c.opened = true; u.hp = Math.min(u.maxHp, u.hp + 45); u.shield = Math.min(100, u.shield + 40); u.bricks += 40;
-              playSound('chest'); spawnBricksBurst(c.x, c.y, '#facc15', 12); showToast('📦 ¡Cofre LEGO abierto! +HP +Escudo +Bloques');
+            if (!c.opened && Math.hypot(c.x - u.x, c.z - u.z) < 4.5) {
+              c.opened = true;
+              worldGroup.remove(c.mesh);
+              u.hp = Math.min(u.maxHp, u.hp + 45);
+              u.shield = Math.min(100, u.shield + 40);
+              u.bricks += 40;
+              playSound('chest');
+              spawnBricksBurst(c.x, 1.5, c.z, 0xfacc15, 10);
+              showToast('📦 ¡Cofre LEGO abierto! +HP +Escudo +Bloques');
             }
           }
-        } else if (!u.isPlayer) {
+        } else {
+          // IA de aliados y enemigos
           let target = null, bestD = 9999;
           for (const o of units) {
-            if (o.hp <= 0 || o.team === u.team || o.inBus || o.altitude > 0) continue;
-            const d = Math.hypot(o.x - u.x, o.y - u.y);
+            if (o.hp <= 0 || o.team === u.team) continue;
+            const d = Math.hypot(o.x - u.x, o.z - u.z);
             if (d < bestD) { bestD = d; target = o; }
           }
           if (target) {
-            const ang = Math.atan2(target.y - u.y, target.x - u.x);
-            u.angle = ang; u.isMoving = true;
-            const wantDist = u.weapon.type === 'melee' ? 50 : 260;
-            if (bestD > wantDist) { u.x += Math.cos(ang) * 145 * dt; u.y += Math.sin(ang) * 145 * dt; }
-            else { u.x += Math.cos(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; u.y += Math.sin(ang + Math.PI / 2 * u.strafeDir) * 80 * dt; }
-            if (bestD < (u.weapon.type === 'melee' ? 85 : 520)) fireWeapon(u);
+            const dx = target.x - u.x, dz = target.z - u.z;
+            u.yaw = Math.atan2(dx, dz);
+            u.isMoving = true;
+            const wantDist = u.weapon.type === 'melee' ? 4.5 : 26;
+            if (bestD > wantDist) {
+              u.x += (dx / bestD) * 13 * dt;
+              u.z += (dz / bestD) * 13 * dt;
+            }
+            if (bestD < (u.weapon.type === 'melee' ? 7.5 : 52)) fireWeapon(u);
           }
-          u.x = Math.max(30, Math.min(WORLD_SIZE - 30, u.x)); u.y = Math.max(30, Math.min(WORLD_SIZE - 30, u.y));
+          u.x = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.x));
+          u.z = Math.max(-HALF_WORLD + 4, Math.min(HALF_WORLD - 4, u.z));
         }
+
+        // Actualizar transformaciones 3D y animación de caminar/golpear
+        u.mesh.position.set(u.x, 0, u.z);
+        u.mesh.rotation.y = u.yaw;
+        const ud = u.mesh.userData;
+        const walk = u.isMoving ? Math.sin(lobbyTime * 14 + u.phase) * 0.45 : 0;
+        ud.leftLeg.rotation.x = walk;
+        ud.rightLeg.rotation.x = -walk;
+        ud.rightArmGroup.rotation.x = u.swingTimer > 0 ? Math.sin(u.swingTimer * 25) * 1.1 : 0;
       }
 
+      // Proyectiles láser 3D
       for (let i = projectiles.length - 1; i >= 0; i--) {
-        const p = projectiles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        const p = projectiles[i];
+        p.x += p.vx * dt; p.z += p.vz * dt; p.life -= dt;
+        p.mesh.position.set(p.x, 2.2, p.z);
         let hit = false;
-        for (const o of obstacles) {
+
+        for (let j = obstacles.length - 1; j >= 0; j--) {
+          const o = obstacles[j];
           if (o.isBridge) continue;
-          if (p.x >= o.x && p.x <= o.x + o.w && p.y >= o.y && p.y <= o.y + o.h) {
-            hit = true; if (o.isWall) { o.hp -= p.dmg; if (o.hp <= 0) obstacles.splice(obstacles.indexOf(o), 1); } break;
+          if (Math.abs(p.x - o.x) < o.w / 2 && Math.abs(p.z - o.z) < o.d / 2) {
+            hit = true;
+            if (o.isWall) {
+              o.hp -= p.dmg;
+              if (o.hp <= 0) { worldGroup.remove(o.mesh); obstacles.splice(j, 1); }
+            }
+            break;
           }
         }
         if (!hit) {
           for (const u of units) {
-            if (u.hp <= 0 || u.team === p.team || u.inBus || u.altitude > 0) continue;
-            if (Math.hypot(u.x - p.x, u.y - p.y) < u.radius + 5) { damageUnit(u, p.dmg, p.owner); hit = true; break; }
+            if (u.hp <= 0 || u.team === p.team) continue;
+            if (Math.hypot(u.x - p.x, u.z - p.z) < u.radius + 0.6) {
+              damageUnit(u, p.dmg, p.owner);
+              hit = true;
+              break;
+            }
           }
         }
-        if (hit || p.life <= 0) projectiles.splice(i, 1);
+        if (hit || p.life <= 0) {
+          entityGroup.remove(p.mesh);
+          projectiles.splice(i, 1);
+        }
       }
 
+      // Partículas de ladrillos LEGO
       for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i]; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
-        if (pt.life <= 0) particles.splice(i, 1);
+        const pt = particles[i];
+        pt.vy -= 28 * dt;
+        pt.mesh.position.x += pt.vx * dt;
+        pt.mesh.position.y = Math.max(0.2, pt.mesh.position.y + pt.vy * dt);
+        pt.mesh.position.z += pt.vz * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) {
+          entityGroup.remove(pt.mesh);
+          particles.splice(i, 1);
+        }
       }
 
-      if (gameState === 'bus') {
-        camera.x += (transportShip.x - camera.x) * Math.min(1, 6 * dt);
-        camera.y += (transportShip.y - camera.y) * Math.min(1, 6 * dt);
-      } else if (player && player.hp > 0) {
-        camera.x += (player.x - camera.x) * Math.min(1, 8 * dt);
-        camera.y += (player.y - camera.y) * Math.min(1, 8 * dt);
+      // Cámara 3D en tercera persona estilo Fortnite (detrás del hombro)
+      if (player && player.hp > 0) {
+        const dist = 12.5;
+        const height = 5.6 + camPitch * 8;
+        const idealX = player.x + Math.sin(camYaw) * dist;
+        const idealZ = player.z + Math.cos(camYaw) * dist;
+        camera.position.lerp(new THREE.Vector3(idealX, height, idealZ), Math.min(1, 10 * dt));
+        camera.lookAt(player.x - Math.sin(camYaw) * 6, 3.0, player.z - Math.cos(camYaw) * 6);
       }
 
+      // Actualizar HUD
       document.getElementById('hudRebelCount').textContent = rebelAlive;
       document.getElementById('hudEmpireCount').textContent = empireAlive;
       if (player) {
@@ -1035,7 +1277,7 @@
         document.getElementById('hudBricks').textContent = `🧱 ${player.bricks}`;
       }
 
-      if (gameState === 'playing' && (rebelAlive === 0 || empireAlive === 0)) {
+      if (rebelAlive === 0 || empireAlive === 0) {
         gameState = 'ended';
         const won = (selectedTeam === 'rebel' && empireAlive === 0) || (selectedTeam === 'empire' && rebelAlive === 0);
         document.getElementById('endTitle').textContent = won ? '¡VICTORIA GALÁCTICA!' : 'DERROTA';
@@ -1046,149 +1288,41 @@
       }
     }
 
-    function renderLobby() {
-      const w = canvas.width, h = canvas.height;
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      if (selectedMap === 'tatooine') { grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#92400e'); grad.addColorStop(1, '#d97706'); }
-      else if (selectedMap === 'hoth') { grad.addColorStop(0, '#0c4a6e'); grad.addColorStop(0.55, '#0284c7'); grad.addColorStop(1, '#e0f2fe'); }
-      else if (selectedMap === 'endor') { grad.addColorStop(0, '#052e16'); grad.addColorStop(0.55, '#166534'); grad.addColorStop(1, '#4ade80'); }
-      else { grad.addColorStop(0, '#180c0c'); grad.addColorStop(0.55, '#7f1d1d'); grad.addColorStop(1, '#ea580c'); }
-      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
-
-      ctx.fillStyle = selectedMap === 'mustafar' ? 'rgba(253,186,116,0.5)' : 'rgba(255,255,255,0.4)';
-      for (let i = 0; i < 40; i++) {
-        const sx = (i * 197 + lobbyTime * 10) % w;
-        const sy = (i * 131) % (h * 0.72);
-        ctx.beginPath(); ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2); ctx.fill();
-      }
-
-      const cx = w * 0.5, cy = h * 0.62;
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = selectedTeam === 'rebel' ? '#38bdf8' : '#f43f5e'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(cx, cy, 110, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      const charDef = CHARACTERS[selectedTeam].find(c => c.id === selectedCharId) || CHARACTERS[selectedTeam][0];
-      const weaponDef = WEAPONS.find(x => x.id === selectedWeaponId) || WEAPONS[0];
-      const bob = Math.sin(lobbyTime * 3) * 4;
-
-      ctx.save();
-      ctx.translate(cx, cy - 48 + bob);
-      ctx.scale(2.8, 2.8);
-      drawUniqueMinifig(charDef, weaponDef, -0.35, false, 0, 0);
-      ctx.restore();
-
-      ctx.font = 'bold 18px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fef08a';
-      ctx.fillText(charDef.name.toUpperCase(), cx, cy - 150 + bob);
-    }
-
-    function render() {
-      if (gameState === 'menu') { renderLobby(); return; }
-      const m = MAPS[selectedMap];
-      ctx.fillStyle = m.ground; ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.scale(cameraZoom, cameraZoom);
-      ctx.translate(-camera.x, -camera.y);
-
-      const studStep = 48;
-      const viewW = canvas.width / cameraZoom;
-      const viewH = canvas.height / cameraZoom;
-      const startX = Math.max(0, Math.floor((camera.x - viewW / 2) / studStep) * studStep);
-      const endX = Math.min(WORLD_SIZE, camera.x + viewW / 2 + studStep);
-      const startY = Math.max(0, Math.floor((camera.y - viewH / 2) / studStep) * studStep);
-      const endY = Math.min(WORLD_SIZE, camera.y + viewH / 2 + studStep);
-
-      for (let gx = startX; gx < endX; gx += studStep) {
-        for (let gy = startY; gy < endY; gy += studStep) {
-          ctx.fillStyle = m.studDark; ctx.beginPath(); ctx.arc(gx + 2, gy + 2, 10, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = m.studLight; ctx.beginPath(); ctx.arc(gx, gy, 10, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-
-      for (const l of lavaRivers) {
-        ctx.fillStyle = '#ea580c'; ctx.fillRect(l.x, l.y, l.w, l.h);
-        ctx.fillStyle = '#facc15';
-        for (let ly = 0; ly < l.h; ly += 80) ctx.fillRect(l.x + 25, (ly + lobbyTime * 40) % l.h, l.w - 50, 12);
-      }
-
-      for (const o of obstacles) drawLegoBrick(o.x, o.y, o.w, o.h, o.color, o.isWall ? '#92400e' : 'rgba(0,0,0,0.45)');
-
-      for (const c of chests) {
-        if (c.opened) continue;
-        drawLegoBrick(c.x - 18, c.y - 12, 36, 24, '#facc15', '#92400e');
-        ctx.fillStyle = '#b45309'; ctx.fillRect(c.x - 4, c.y - 3, 8, 6);
-      }
-
-      for (const pt of particles) {
-        ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
-        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(pt.x, pt.y, pt.size, pt.size);
-      }
-
-      for (const p of projectiles) {
-        ctx.strokeStyle = p.color; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.025, p.y - p.vy * 0.025); ctx.stroke();
-      }
-
-      for (const u of units) {
-        if (u.hp <= 0 || u.inBus) continue;
-        ctx.save();
-        ctx.translate(u.x, u.y);
-        if (u.isGliding && u.altitude > 0) {
-          ctx.fillStyle = u.team === 'rebel' ? '#0284c7' : '#991b1b';
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(-34, -2); ctx.lineTo(0, -8); ctx.lineTo(34, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        drawLegoMinifig(u);
-        ctx.restore();
-      }
-
-      if (transportShip.progress < 1) {
-        ctx.save();
-        ctx.setLineDash([22, 16]); ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(transportShip.startX, transportShip.startY); ctx.lineTo(transportShip.endX, transportShip.endY); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.translate(transportShip.x, transportShip.y); ctx.rotate(transportShip.angle);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(-68, -22, 18, 44);
-        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#94a3b8'; ctx.fillRect(28, -26, 44, 18); ctx.fillRect(28, 8, 44, 18);
-        ctx.restore();
-      }
-      ctx.restore();
-
-      if (gameState === 'skydive' || gameState === 'glider') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2;
-        windStreaks.forEach(s => { ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y + s.len); ctx.stroke(); });
-      }
-
-      if (gameState !== 'ended') {
-        const mm = 112, mx = canvas.width - mm - 12, my = 12, s = mm / WORLD_SIZE;
-        ctx.fillStyle = 'rgba(2,6,23,0.8)'; ctx.strokeStyle = 'rgba(148,163,184,0.6)'; ctx.lineWidth = 2;
-        ctx.fillRect(mx, my, mm, mm); ctx.strokeRect(mx, my, mm, mm);
-        for (const u of units) {
-          if (u.hp <= 0 || u.inBus) continue;
-          ctx.fillStyle = u.isPlayer ? '#facc15' : (u.team === 'rebel' ? '#38bdf8' : '#f43f5e');
-          ctx.fillRect(mx + u.x * s - 1.5, my + u.y * s - 1.5, u.isPlayer ? 4 : 2.5, u.isPlayer ? 4 : 2.5);
-        }
-      }
-    }
-
+    // Event Listeners
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
-      if (e.code === 'Space' && gameState === 'bus') { e.preventDefault(); jumpFromShip(); }
-      else if (e.code === 'Space' && gameState === 'skydive') { e.preventDefault(); deployGlider(); }
-      else if (e.code === 'KeyB' && gameState === 'playing') buildWall();
+      if (e.code === 'KeyB' && gameState === 'playing') buildWall();
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
-    canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-    canvas.addEventListener('mousedown', e => { if (e.button === 0) mouse.down = true; else if (e.button === 2) buildWall(); });
-    window.addEventListener('mouseup', () => { mouse.down = false; });
-    canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+    renderer.domElement.addEventListener('mousedown', e => {
+      if (gameState !== 'playing') return;
+      if (e.button === 0) { mouseDown = true; isDraggingCam = true; lastMouseX = e.clientX; lastMouseY = e.clientY; }
+      else if (e.button === 2) buildWall();
+    });
+    window.addEventListener('mousemove', e => {
+      if (gameState !== 'playing') return;
+      if (isDraggingCam || document.pointerLockElement === renderer.domElement) {
+        const dx = e.movementX || (e.clientX - lastMouseX);
+        const dy = e.movementY || (e.clientY - lastMouseY);
+        camYaw -= dx * 0.0055;
+        camPitch = Math.max(-0.1, Math.min(0.75, camPitch + dy * 0.004));
+        lastMouseX = e.clientX; lastMouseY = e.clientY;
+      }
+    });
+    window.addEventListener('mouseup', () => { mouseDown = false; isDraggingCam = false; });
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    // Joystick móvil
     const jZone = document.getElementById('joystickZone');
     const jKnob = document.getElementById('joystickKnob');
     let jCenter = null;
-    jZone.addEventListener('touchstart', e => {
+    jZone.addEventListener('touchstart', () => {
       const r = jZone.getBoundingClientRect();
       jCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       touchMove.active = true;
@@ -1208,16 +1342,23 @@
       jKnob.style.transform = 'translate(-50%, -50%)';
     });
 
+    // Inicio
+    worldGroup.visible = false;
+    entityGroup.visible = false;
+    buildLobbyScene();
     renderMenuSelectors();
+
     let lastTime = performance.now();
-    function loop(now) {
+    function animate(now) {
+      requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       update(dt);
-      render();
-      requestAnimationFrame(loop);
+      renderer.render(scene, camera);
     }
-    requestAnimationFrame(loop);
+    window.onload = function () {
+      requestAnimationFrame(animate);
+    };
   </script>
 </body>
 </html>
